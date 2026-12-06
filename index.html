@@ -1,0 +1,975 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="按常用度整理的 Vim 速查手册，支持按功能中文搜索，附 help tag 与实战示例。">
+<title>Vim Hardcore Helper</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="toprow">
+    <div class="brand">VIM<span>·</span>Hardcore Helper</div>
+    <input id="q" type="search" placeholder="按功能搜：递增序列 / 列编辑 / 宏 / 寄存器 / g ctrl-a / 替换 …（按 / 聚焦，Esc 清空）" autocomplete="off">
+    <span id="cnt"></span>
+    <button class="fbtn on" data-f="0">全部</button>
+    <button class="fbtn" data-f="3">★★★ 高频</button>
+    <button class="fbtn" data-f="2">★★ 进阶</button>
+    <button class="fbtn" data-f="1">★ 冷门但救命</button>
+  </div>
+</header>
+<div class="wrap">
+<nav class="toc" id="toc">
+  <div class="grp">开始</div>
+  <a href="#s-howto">0 · 如何检索 Vim help</a>
+  <a href="#s-grammar">1 · 核心语法公式</a>
+  <div class="grp">日常（一笔带过）</div>
+  <a href="#s-basic-move">2 · 基础移动</a>
+  <a href="#s-basic-edit">3 · 基础编辑 / 文件</a>
+  <a href="#s-search">4 · 搜索</a>
+  <div class="grp">高效技巧（有例子）</div>
+  <a href="#s-textobj">5 · 操作符 × 文本对象</a>
+  <a href="#s-dot">6 · 点命令 &amp; gn 重复</a>
+  <a href="#s-visual">7 · 可视模式 / 列编辑</a>
+  <a href="#s-number">8 · 数字递增 &amp; 序列</a>
+  <a href="#s-regs">9 · 寄存器</a>
+  <a href="#s-macro">10 · 宏</a>
+  <a href="#s-subst">11 · :s 替换进阶</a>
+  <a href="#s-global">12 · :g 全局命令</a>
+  <a href="#s-ex">13 · Ex 范围 / :t :m :norm / 过滤</a>
+  <a href="#s-cmdline">14 · 命令行编辑技巧</a>
+  <a href="#s-jump">15 · 跳转 / 标记 / 代码导航</a>
+  <a href="#s-insert">16 · 插入模式 &amp; 补全</a>
+  <a href="#s-undo">17 · 撤销树 / 时间旅行</a>
+  <a href="#s-format">18 · 大小写 / 格式 / 缩进</a>
+  <div class="grp">多文件 &amp; 环境</div>
+  <a href="#s-multi">19 · 缓冲 / 窗口 / 标签</a>
+  <a href="#s-quickfix">20 · 跨文件搜索替换</a>
+  <a href="#s-diff">21 · Diff</a>
+  <a href="#s-fold">22 · 折叠</a>
+  <a href="#s-shell">23 · Shell / 外部命令</a>
+  <a href="#s-startup">24 · 启动参数 / 批处理</a>
+  <a href="#s-session">25 · 会话 / 持久化 / 加密</a>
+  <a href="#s-highlight">26 · 高亮 / :match / 拼写</a>
+  <a href="#s-map">27 · 映射 / 缩写 / autocmd</a>
+  <a href="#s-netrw">28 · 文件浏览器 netrw</a>
+  <a href="#s-misc">29 · 杂项冷知识</a>
+  <div class="grp">附录</div>
+  <a href="#s-vimrc">30 · 推荐 vimrc</a>
+  <a href="#s-errata">31 · 原书勘误 &amp; 过时点</a>
+</nav>
+<main id="main">
+
+<!-- ============ 0 ============ -->
+<section id="s-howto" data-f="3">
+<h2><span class="no">0</span>如何检索 Vim help（先学会钓鱼）</h2>
+<p class="lead">记不住按键时：先用本页顶部搜索框按“功能”搜；想看原文时，按下面的 tag 命名规律直接 <code>:h</code>。每条表格右列都是对应 help tag。</p>
+<div class="tbl"><table>
+<tr><th>想查的东西</th><th>写法</th><th>例子</th></tr>
+<tr class="e" data-k="help 普通模式 normal"><td>普通模式命令</td><td>直接写</td><td><code>:h gq</code> <code>:h CTRL-A</code> <code>:h g_CTRL-A</code></td></tr>
+<tr class="e" data-k="help 可视模式 visual"><td>可视模式命令</td><td>前缀 <code>v_</code></td><td><code>:h v_g_CTRL-A</code> <code>:h v_b_A</code>（块模式 A）</td></tr>
+<tr class="e" data-k="help 插入模式 insert"><td>插入模式按键</td><td>前缀 <code>i_</code></td><td><code>:h i_CTRL-R</code> <code>:h i_CTRL-X_CTRL-L</code></td></tr>
+<tr class="e" data-k="help 命令行 cmdline"><td>命令行模式按键</td><td>前缀 <code>c_</code></td><td><code>:h c_CTRL-R_CTRL-W</code></td></tr>
+<tr class="e" data-k="help 操作符等待 operator pending"><td>操作符等待模式</td><td>前缀 <code>o_</code></td><td><code>:h o_v</code>（强制按字符）</td></tr>
+<tr class="e" data-k="help ex 命令"><td>Ex 命令</td><td>前缀 <code>:</code></td><td><code>:h :g</code> <code>:h :s_flags</code> <code>:h :normal</code></td></tr>
+<tr class="e" data-k="help 选项 option set"><td>选项</td><td>单引号包住</td><td><code>:h 'nrformats'</code> <code>:h 'tw'</code></td></tr>
+<tr class="e" data-k="help 正则 pattern regex"><td>正则元素</td><td>前缀 <code>/</code></td><td><code>:h /\zs</code> <code>:h /\{-</code> <code>:h /\%V</code></td></tr>
+<tr class="e" data-k="help 函数 function"><td>函数</td><td>加 <code>()</code></td><td><code>:h submatch()</code> <code>:h printf()</code></td></tr>
+<tr class="e" data-k="help 窗口 ctrl-w"><td>窗口命令</td><td><code>CTRL-W_</code></td><td><code>:h CTRL-W_T</code> <code>:h CTRL-W_gf</code></td></tr>
+</table></div>
+<div class="tbl" style="margin-top:12px"><table>
+<tr class="e" data-k="help 补全 列出所有 ctrl-d"><td class="k"><span class="key">:h ctrl-a&lt;C-d&gt;</span></td><td>列出所有包含 ctrl-a 的 tag（模糊记得时神器），<code>Tab</code> 逐个补全</td><td class="h">c_CTRL-D</td></tr>
+<tr class="e" data-k="help 全文搜索 grep helpgrep"><td class="k"><span class="key">:helpgrep 关键词</span></td><td>全文搜所有帮助，<code>:cn</code>/<code>:cp</code> 翻结果，<code>:copen</code> 看列表</td><td class="h">:helpgrep</td></tr>
+<tr class="e" data-k="help 跳转 链接 返回"><td class="k"><span class="key">Ctrl-]</span> <span class="key">Ctrl-T</span> / <span class="key">Ctrl-O</span></td><td>跟随 <code>|link|</code> / 返回</td><td class="h">CTRL-]</td></tr>
+<tr class="e" data-k="help 总索引 index quickref 速查"><td class="k"><span class="key">:h index</span> <span class="key">:h quickref</span></td><td>所有按键的总表（按模式分组）/ 官方速查卡</td><td class="h">index</td></tr>
+<tr class="e" data-k="help 正则 总览 pattern"><td class="k"><span class="key">:h pattern-overview</span></td><td>正则元字符总表</td><td class="h">pattern-overview</td></tr>
+<tr class="e" data-k="help 替换 特殊字符 \\u \\1 &amp;"><td class="k"><span class="key">:h sub-replace-special</span></td><td>替换串里 <code>&amp; \1 \u \U \r ~ \=</code> 的含义</td><td class="h">sub-replace-special</td></tr>
+<tr class="e" data-k="help 映射 来源 verbose 哪里定义"><td class="k"><span class="key">:verbose map &lt;key&gt;</span> / <span class="key">:verbose set tw?</span></td><td>查某个映射/选项最后是在哪个文件哪一行被设置的</td><td class="h">:verbose</td></tr>
+<tr class="e" data-k="help vimtutor tutor 练习"><td class="k"><span class="key">vimtutor</span> / <span class="key">:Tutor</span></td><td>交互教程（书 Ch1 提到，<code>vimtutor zh</code> 有中文）</td><td class="h">vimtutor</td></tr>
+</table></div>
+</section>
+
+<!-- ============ 1 ============ -->
+<section id="s-grammar" data-f="3">
+<h2><span class="no">1</span>核心语法公式</h2>
+<p class="lead">Vim 的命令是可以组合的“语言”。记住公式，就不用死记几百个快捷键。</p>
+<div class="formula"><b>[count]</b> <b style="color:var(--accent)">operator</b> <b>[count]</b> <b style="color:var(--accent2)">motion | text-object</b></div>
+<div class="grid2">
+<div class="card e" data-k="语法 组合 动词 名词 operator motion"><h4><span class="t">动词 + 名词</span></h4>
+<p><code>d</code>删 <code>c</code>改 <code>y</code>复制 <code>&gt;</code><code>&lt;</code>缩进 <code>=</code>重排缩进 <code>gu/gU/g~</code>大小写 <code>gq</code>排版 <code>!</code>过滤 <code>zf</code>折叠 <code>gc</code>注释(9.1 comment 包)</p>
+<p><code>w</code>词 <code>$</code>行尾 <code>}</code>段 <code>G</code>文件尾 <code>fx</code>到字符 <code>/pat</code>到搜索 <code>`a</code>到标记 <code>iw ap i( it</code>文本对象</p>
+<p>所以 <code>d}</code> <code>c/foo</code> <code>y`a</code> <code>gUiw</code> <code>&gt;ip</code> <code>=G</code> <code>!ipsort</code> 全都是同一个规则。</p></div>
+<div class="card e" data-k="语法 双写 整行 dd cc yy"><h4><span class="t">双写 = 作用于整行</span></h4>
+<p><code>dd cc yy &gt;&gt; &lt;&lt; == guu gUU g~~ gqq g??</code></p>
+<p>大写通常 = 到行尾：<code>D</code>=<code>d$</code>，<code>C</code>=<code>c$</code>，<code>Y</code>=<code>yy</code>（Vi 兼容，很多人 <code>nnoremap Y y$</code>）。</p>
+<p>书 Bonus 7「Power of Combination」：<code>dM</code> 删到屏幕中间、<code>dL</code> 删到屏幕底、<code>d`a</code> 删到标记 a。</p></div>
+</div>
+<div class="card e" data-k="强制 字符 行 块 o_v o_V 操作符 motion 修饰"><h4><span class="t">硬核：强制改变 motion 的类型</span><span class="stars s1">★</span><span class="h">o_v</span></h4>
+<p>在 operator 和 motion 之间插入 <code>v</code> / <code>V</code> / <code>Ctrl-V</code>，可把动作强制变为 字符级/行级/块级：</p>
+<ul>
+<li><code>dvj</code>：从光标删到下一行同列（字符级，而不是删两整行）</li>
+<li><code>dV/foo</code>：从当前行删到 foo 所在行（整行删除）</li>
+<li><code>d&lt;C-v&gt;3j</code>：删掉光标所在这一列的 4 行（块删除）</li>
+<li><code>dvb</code>：<code>db</code> 不包含光标下字符，<code>dvb</code> 会把它也删掉（exclusive ⇄ inclusive 切换）</li>
+</ul></div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="s-basic-move" data-f="3">
+<h2><span class="no">2</span>基础移动<span class="stars s3">★★★</span></h2>
+<p class="lead">一笔带过。书 Hack 1–9、13。</p>
+<div class="tbl"><table>
+<tr><th>按键</th><th>作用</th><th>help</th></tr>
+<tr class="e" data-k="单词 移动 word"><td class="k"><span class="key">w b e ge</span></td><td>下一词首 / 上一词首 / 词尾 / 上一词尾</td><td class="h">word-motions</td></tr>
+<tr class="e" data-k="大写 WORD 空白分隔 ip地址"><td class="k"><span class="key">W B E gE</span></td><td>同上但按 WORD（空白分隔）。<code>192.168.1.3</code> 是 7 个 word、1 个 WORD</td><td class="h">WORD</td></tr>
+<tr class="e" data-k="行首 行尾 第一个非空"><td class="k"><span class="key">0 ^ $ g_</span></td><td>行首 / 首个非空字符 / 行尾 / 最后非空字符</td><td class="h">g_</td></tr>
+<tr class="e" data-k="行内 查找 字符 f t"><td class="k"><span class="key">f{c} F{c} t{c} T{c}</span></td><td>行内跳到字符 c（t/T 停在它前面一格）；<code>;</code> 同向重复，<code>,</code> 反向</td><td class="h">f</td></tr>
+<tr class="e" data-k="段落 句子 节"><td class="k"><span class="key">{ } ( ) [[ ]]</span></td><td>段落 / 句子 / 节（C 代码里是第一列的 <code>{</code>）</td><td class="h">{</td></tr>
+<tr class="e" data-k="文件 开头 结尾 行号 跳转"><td class="k"><span class="key">gg G 50G :50 50%</span></td><td>文件头 / 尾 / 第50行 / 第50行 / 50%位置</td><td class="h">G</td></tr>
+<tr class="e" data-k="屏幕 顶部 中间 底部"><td class="k"><span class="key">H M L</span></td><td>屏幕顶 / 中 / 底行（<code>5H</code> 顶下第5行）</td><td class="h">H</td></tr>
+<tr class="e" data-k="翻页 滚动 半页 整页"><td class="k"><span class="key">Ctrl-D/U Ctrl-F/B Ctrl-E/Y</span></td><td>半页 / 整页 / 单行滚动（光标不动）</td><td class="h">scrolling</td></tr>
+<tr class="e" data-k="当前行 置顶 居中 置底 重绘 z"><td class="k"><span class="key">zt zz zb</span></td><td>当前行滚到屏幕 顶/中/底（书里的 <code>z&lt;CR&gt; z. z-</code> 同效果但光标会到行首）</td><td class="h">zt</td></tr>
+<tr class="e" data-k="括号 匹配 配对"><td class="k"><span class="key">%</span></td><td>跳到匹配的 <code>()[]{}</code>（加载 <code>:packadd matchit</code> 后支持 if/endif、HTML 标签）</td><td class="h">%</td></tr>
+<tr class="e" data-k="长行 折行 显示行 visual line"><td class="k"><span class="key">gj gk g0 g^ g$ gm gM</span></td><td>按屏幕显示行移动（长行折行时）；<code>gm</code> 屏幕行中间，<code>gM</code> 文本行中间</td><td class="h">gj</td></tr>
+<tr class="e" data-k="列 第n列 字符 偏移 goto byte"><td class="k"><span class="key">25| &nbsp; :goto 300 &nbsp; 300go</span></td><td>到当前行第25列 / 到文件第300个字节</td><td class="h">bar</td></tr>
+<tr class="e" data-k="插入模式 移动 单词 shift 方向键"><td class="k"><span class="key">S-Left S-Right</span></td><td>插入模式下按词移动（书 Hack 11）</td><td class="h">i_&lt;S-Right&gt;</td></tr>
+</table></div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="s-basic-edit" data-f="3">
+<h2><span class="no">3</span>基础编辑 / 文件操作<span class="stars s3">★★★</span></h2>
+<div class="tbl"><table>
+<tr><th>按键</th><th>作用</th><th>help</th></tr>
+<tr class="e" data-k="插入 追加 行首 行尾 新行"><td class="k"><span class="key">i a I A o O</span></td><td>插入 / 追加 / 行首插 / 行尾追加 / 下开新行 / 上开新行</td><td class="h">insert</td></tr>
+<tr class="e" data-k="在第一列插入 gI"><td class="k"><span class="key">gI</span></td><td>在第 1 列插入（无视缩进，<code>I</code> 是在首个非空字符前）</td><td class="h">gI</td></tr>
+<tr class="e" data-k="替换 字符 覆盖 r R"><td class="k"><span class="key">r{c} R</span></td><td>替换一个字符 / 进入覆盖模式；<code>5rx</code> 把 5 个字符都变 x；<code>r&lt;CR&gt;</code> 把字符换成换行</td><td class="h">r</td></tr>
+<tr class="e" data-k="虚拟替换 gR tab"><td class="k"><span class="key">gR</span></td><td>虚拟覆盖：按屏幕列覆盖，Tab 会被正确地“拆开”替换</td><td class="h">gR</td></tr>
+<tr class="e" data-k="删除 字符 x X"><td class="k"><span class="key">x X</span></td><td>删光标下 / 前一个字符</td><td class="h">x</td></tr>
+<tr class="e" data-k="替代 substitute s S 改行"><td class="k"><span class="key">s S cc C</span></td><td>删字符并插入 / 改整行 / 改整行 / 改到行尾。<code>4s</code> 改 4 个字符（书 Hack 22）</td><td class="h">s</td></tr>
+<tr class="e" data-k="复制 粘贴 删除 行"><td class="k"><span class="key">yy dd p P</span></td><td>复制行 / 剪切行 / 后粘贴 / 前粘贴</td><td class="h">p</td></tr>
+<tr class="e" data-k="粘贴 光标 后移 gp gP"><td class="k"><span class="key">gp gP</span></td><td>粘贴后光标停在粘贴内容<b>之后</b>（连续粘贴多段很顺手）</td><td class="h">gp</td></tr>
+<tr class="e" data-k="粘贴 缩进 对齐 ]p"><td class="k"><span class="key">]p [p</span></td><td>粘贴并自动调整缩进到当前行的缩进级别（粘贴代码块必备）</td><td class="h">]p</td></tr>
+<tr class="e" data-k="交换 字符 调换 xp ddp 交换行"><td class="k"><span class="key">xp ddp dawwP</span></td><td>交换两字符（teh→the，书 Hack 31）/ 交换两行 / 把当前词挪到下一个词后面</td><td class="h">x</td></tr>
+<tr class="e" data-k="合并行 join 无空格"><td class="k"><span class="key">J gJ</span></td><td>合并行（加空格）/ 合并不加空格不去缩进；<code>5J</code> 合并5行</td><td class="h">gJ</td></tr>
+<tr class="e" data-k="撤销 重做 undo redo"><td class="k"><span class="key">u Ctrl-R U</span></td><td>撤销 / 重做 / 撤销整行改动（<code>U</code> 本身也算一次改动）</td><td class="h">undo</td></tr>
+<tr class="e" data-k="缩进 行 自动"><td class="k"><span class="key">&gt;&gt; &lt;&lt; ==</span></td><td>行右移 / 左移 / 自动缩进</td><td class="h">&gt;&gt;</td></tr>
+<tr class="e" data-k="保存 退出 写入 update"><td class="k"><span class="key">:w :up :x ZZ</span></td><td>保存 / 有改动才保存（不刷新时间戳，书 Hack 55）/ 有改动才保存并退出 / 同 :x</td><td class="h">:update</td></tr>
+<tr class="e" data-k="不保存 退出 强制 放弃"><td class="k"><span class="key">:q! ZQ :qa! :e!</span></td><td>放弃退出 / 同 / 全部放弃退出 / 重新载入文件放弃改动</td><td class="h">ZQ</td></tr>
+<tr class="e" data-k="另存为 saveas"><td class="k"><span class="key">:sav new.txt</span></td><td>另存为并<b>切换</b>到新文件（<code>:w new.txt</code> 只写出、仍编辑原文件）</td><td class="h">:saveas</td></tr>
+<tr class="e" data-k="退出确认 confirm"><td class="k"><span class="key">:confirm q</span></td><td>未保存时弹出 Yes/No/Cancel（书 Hack 54）；<code>:set confirm</code> 全局生效</td><td class="h">:confirm</td></tr>
+<tr class="e" data-k="文件信息 行数 字数 统计 字节 ctrl-g"><td class="k"><span class="key">Ctrl-G &nbsp; g Ctrl-G</span></td><td>文件名/行号/百分比 &nbsp;|&nbsp; 字数、字节数统计（可视模式下统计选区）（书 Hack 50）</td><td class="h">g_CTRL-G</td></tr>
+<tr class="e" data-k="重绘 屏幕 刷新 花屏"><td class="k"><span class="key">Ctrl-L</span></td><td>重绘屏幕（书 Bonus 9）</td><td class="h">CTRL-L</td></tr>
+</table></div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="s-search" data-f="3">
+<h2><span class="no">4</span>搜索<span class="stars s3">★★★</span></h2>
+<div class="tbl"><table>
+<tr><th>按键</th><th>作用</th><th>help</th></tr>
+<tr class="e" data-k="搜索 向前 向后 下一个"><td class="k"><span class="key">/pat ?pat n N</span></td><td>向下 / 向上搜，下一个 / 上一个</td><td class="h">/</td></tr>
+<tr class="e" data-k="搜索 当前单词 光标下 星号"><td class="k"><span class="key">* #</span></td><td>搜光标下的整词（向下/上）。<code>g* g#</code> 不加词边界：top 也匹配 laptop（书 Hack 88）</td><td class="h">star</td></tr>
+<tr class="e" data-k="列出 所有出现 当前单词 [I"><td class="k"><span class="key">[I</span></td><td>列出当前文件（含 include 的文件）中光标下单词的所有行；<code>[i</code> 只显示第一个</td><td class="h">[I</td></tr>
+<tr class="e" data-k="重复 上次搜索 //"><td class="k"><span class="key">// ??</span></td><td>用上次的模式再搜（可以加新偏移：<code>//e</code>）</td><td class="h">//;</td></tr>
+<tr class="e" data-k="大小写 忽略 \\c smartcase"><td class="k"><span class="key">/foo\c &nbsp; /Foo\C</span></td><td>本次忽略 / 强制区分大小写。推荐 <code>set ignorecase smartcase</code>：全小写时忽略，含大写时区分</td><td class="h">/\c</td></tr>
+<tr class="e" data-k="取消高亮 nohlsearch"><td class="k"><span class="key">:noh</span></td><td>临时清除高亮（书 Hack 92）。9.1 可 <code>:packadd nohlsearch</code> 自动清除</td><td class="h">:noh</td></tr>
+<tr class="e" data-k="搜索 偏移 光标 结尾 offset /e"><td class="k"><span class="key">/foo/e &nbsp; /foo/e+1 &nbsp; /foo/s-2 &nbsp; /foo/+3</span></td><td><b>搜索偏移</b>：光标落在匹配末尾 / 末尾后一格 / 开头前两格 / 匹配行下3行。<code>d/foo/e</code> 删除直到 foo（含 foo）</td><td class="h">search-offset</td></tr>
+<tr class="e" data-k="光标 放在 匹配 结尾 zs ze"><td class="k"><span class="key">/foo\zsbar</span></td><td>匹配 foobar，但光标/匹配从 bar 开始（书 Bonus 12）；<code>\ze</code> 是结束位置</td><td class="h">/\zs</td></tr>
+<tr class="e" data-k="very magic 正则 简化 \\v"><td class="k"><span class="key">/\v(\d+)-(\d+)</span></td><td><code>\v</code> very magic：括号、<code>+ ? | {}</code> 不用反斜杠</td><td class="h">/\v</td></tr>
+<tr class="e" data-k="非贪婪 最短匹配 lazy"><td class="k"><span class="key">/".\{-}"</span></td><td>非贪婪匹配（Vim 写法 <code>\{-}</code>，不是 <code>*?</code>）</td><td class="h">/\{-</td></tr>
+<tr class="e" data-k="单词 边界 整词 \\&lt; \\&gt;"><td class="k"><span class="key">/\&lt;his\&gt;</span></td><td>整词匹配（书 Hack 90 例6），不会匹配 This</td><td class="h">/\&lt;</td></tr>
+<tr class="e" data-k="选区内 搜索 \\%V"><td class="k"><span class="key">/\%Vfoo</span></td><td>只在上次可视选区内搜索 / 替换</td><td class="h">/\%V</td></tr>
+<tr class="e" data-k="超过 80 列 长行 \\%v 虚拟列"><td class="k"><span class="key">/\%&gt;80v.\+</span></td><td>找出超过 80 列的部分；<code>\%23l</code> 第23行、<code>\%&gt;10l\%&lt;20l</code> 10~20 行之间</td><td class="h">/\%v</td></tr>
+<tr class="e" data-k="跨行 换行 \\n \\_s"><td class="k"><span class="key">/foo\_s\+bar</span></td><td><code>\_s</code> 匹配空白<b>或换行</b>，可跨行搜 “foo ⏎ bar”；<code>\n</code> 匹配换行</td><td class="h">/\_</td></tr>
+<tr class="e" data-k="搜索历史 窗口 q/"><td class="k"><span class="key">q/</span></td><td>打开搜索历史窗口，可以像普通文本一样编辑后回车执行</td><td class="h">q/</td></tr>
+<tr class="e" data-k="统计 匹配 次数 count 多少个"><td class="k"><span class="key">:%s/pat//gn</span></td><td>统计匹配次数（不替换）。<code>searchcount()</code> 也行，搜索时右下角会显示 [3/12]</td><td class="h">count-items</td></tr>
+</table></div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="s-textobj" data-f="3">
+<h2><span class="no">5</span>操作符 × 文本对象<span class="stars s3">★★★</span></h2>
+<p class="lead">不用先移动到边界再操作。<code>i</code> = inner（不含边界），<code>a</code> = a/around（含边界或空白）。光标只要在对象<b>里面任意位置</b>即可。</p>
+<div class="tbl"><table>
+<tr><th>对象</th><th>含义</th><th>常用组合</th><th>help</th></tr>
+<tr class="e" data-k="单词 文本对象 iw aw"><td class="k"><span class="key">iw aw iW aW</span></td><td>单词（aw 带后面空格）</td><td><code>ciw</code> 改词、<code>daw</code> 删词连空格、<code>gUiw</code> 转大写、<code>viw</code></td><td class="h">iw</td></tr>
+<tr class="e" data-k="句子 段落 is ap ip"><td class="k"><span class="key">is as ip ap</span></td><td>句子 / 段落</td><td><code>dap</code> 删段、<code>yap</code>、<code>gqap</code> 排版、<code>=ip</code> 重排缩进、<code>!ipsort</code></td><td class="h">ip</td></tr>
+<tr class="e" data-k="括号 圆括号 参数 i( ib"><td class="k"><span class="key">i( a( ib ab</span></td><td>() 内 / 含括号</td><td><code>ci(</code> 改函数参数、<code>da(</code>、<code>yi(</code></td><td class="h">ib</td></tr>
+<tr class="e" data-k="花括号 代码块 i{ iB 缩进代码块"><td class="k"><span class="key">i{ a{ iB aB</span></td><td>{} 内 / 含括号</td><td><code>&gt;i{</code> 缩进代码块（书 Bonus 6）、<code>=i{</code>、<code>diB</code> 清空函数体</td><td class="h">iB</td></tr>
+<tr class="e" data-k="方括号 尖括号 i[ i&lt;"><td class="k"><span class="key">i[ a[ i&lt; a&lt;</span></td><td>[] / &lt;&gt;</td><td><code>ci[</code> 改数组下标、<code>di&lt;</code> 改泛型参数</td><td class="h">i[</td></tr>
+<tr class="e" data-k="引号 字符串 i&quot; a&quot; 单引号 反引号"><td class="k"><span class="key">i" a" i' a' i`</span></td><td>引号内 / 含引号（<b>光标不在引号里也行</b>，会找本行下一个）</td><td><code>ci"</code> 改字符串、<code>da'</code>、<code>yi`</code></td><td class="h">i quote</td></tr>
+<tr class="e" data-k="HTML XML 标签 tag it at"><td class="k"><span class="key">it at</span></td><td>XML/HTML 标签内容 / 含标签</td><td><code>cit</code> 改标签文字、<code>dat</code> 删整个元素、<code>vatat</code> 逐层扩大选区</td><td class="h">it</td></tr>
+<tr class="e" data-k="注释 文本对象 ac comment"><td class="k"><span class="key">ac</span></td><td>一段注释（9.1 自带 <code>:packadd comment</code>）</td><td><code>dac</code> 删注释、<code>gcc</code> 切换行注释、<code>gcap</code> 注释整段</td><td class="h">ac</td></tr>
+</table></div>
+<div class="card e" data-k="改字符串 引号内 ci&quot; 括号内 修改参数"><h4><span class="t">典型：两步变一步</span><span class="stars s3">★★★</span></h4>
+<div class="ba"><div><div class="lab">笨办法</div><pre>printf("Hello World!\n");
+     ^ 光标在这
+f"  l  ct"  …（3次移动 + 1次修改）</pre></div>
+<div><div class="lab">文本对象</div><pre>光标在本行任意位置（引号之前也行）：
+ci"Bye&lt;Esc&gt;
+→ printf("Bye");</pre></div></div>
+<p>类似：在 <code>foo(a, b, c)</code> 任意位置 <code>ci(</code>；在 <code>&lt;b&gt;text&lt;/b&gt;</code> 里 <code>cit</code>；整个函数体缩进 <code>&gt;iB</code>；复制整段 <code>yap</code>。这些组合都能被 <code>.</code> 重复。</p></div>
+<div class="card e" data-k="可视模式 逐层扩大 选区 嵌套 括号 a( 重复"><h4><span class="t">可视模式里重复文本对象 = 逐层扩大选区</span><span class="stars s2">★★</span></h4>
+<pre>f(g(h(x)))   光标在 x 上
+vi(   → 选中 x
+i(    → 选中 h(x)        （再按一次 i( 向外扩一层）
+a(    → 选中 (h(x)) 含括号</pre></div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section id="s-dot" data-f="3">
+<h2><span class="no">6</span>点命令 &amp; gn —— “改一次，重复 N 次”<span class="stars s3">★★★</span></h2>
+<div class="tbl"><table>
+<tr><th>按键</th><th>重复什么</th><th>help</th></tr>
+<tr class="e" data-k="重复 上次修改 点 dot"><td class="k"><span class="key">.</span></td><td>上一次修改（含一整段插入）；<code>3.</code> 带计数重复</td><td class="h">.</td></tr>
+<tr class="e" data-k="重复 f t 行内查找 分号"><td class="k"><span class="key">; ,</span></td><td>上一次 f/F/t/T</td><td class="h">;</td></tr>
+<tr class="e" data-k="重复 替换 &amp; g&amp;"><td class="k"><span class="key">&amp; &nbsp; g&amp;</span></td><td>在当前行重复上次 :s（不带 flag）/ 在<b>全文</b>以相同 flag 重复上次 :s</td><td class="h">g&amp;</td></tr>
+<tr class="e" data-k="重复 上次 命令行 冒号 @:"><td class="k"><span class="key">@: &nbsp; @@</span></td><td>重复上次 Ex 命令（之后可用 @@ 继续重复）</td><td class="h">@:</td></tr>
+<tr class="e" data-k="重复 宏 @@"><td class="k"><span class="key">@@</span></td><td>重复上次执行的宏（书 Hack 71）</td><td class="h">@@</td></tr>
+<tr class="e" data-k="下一个匹配 选中 gn 改下一个"><td class="k"><span class="key">gn gN</span></td><td>可视选中下一个/上一个搜索匹配；作为 motion：<code>cgn</code> <code>dgn</code></td><td class="h">gn</td></tr>
+</table></div>
+<div class="card e" data-k="批量替换 单词 点 dot cw n 重复 替换多个 cgn"><h4><span class="t">把几个 john 改成 jason：书中办法 vs gn 办法</span><span class="stars s3">★★★</span><span class="h">gn</span></h4>
+<div class="ba"><div><div class="lab">书 Hack 32（经典 . 公式）</div><pre>/john&lt;CR&gt;      搜索
+cwjason&lt;Esc&gt;   改第一个
+n .            下一个，重复
+n .  n n .     想跳过就只按 n</pre></div>
+<div><div class="lab">更硬核：cgn（每次只需按 .）</div><pre>*              搜光标下的 john（或 /john）
+cgnjason&lt;Esc&gt;  改“下一个匹配”
+.              自动跳到下一个并修改
+. . .          想跳过某个：按 n 再 .</pre></div></div>
+<p><b>为什么 cgn 更好</b>：<code>cw</code> 要求光标正好在词首；<code>cgn</code> 自己去找匹配并选中整个匹配，<code>.</code> 一键 = 「n + 改」。也支持 <code>dgn</code>（逐个删除匹配）。</p></div>
+<div class="card e" data-k="点 公式 行尾 加分号 A; j. 重复插入"><h4><span class="t">点公式：让一次修改可重复</span><span class="stars s2">★★</span></h4>
+<p>优先使用“自带移动”的命令，这样 <code>.</code> 时不用再手动定位：</p>
+<div class="tbl"><table>
+<tr><td>行尾加分号</td><td><code>A;&lt;Esc&gt;</code> 然后 <code>j.</code> <code>j.</code>（不要用 <code>$a;</code>）</td></tr>
+<tr><td>行首加注释</td><td><code>I// &lt;Esc&gt;</code> 然后 <code>j.</code></td></tr>
+<tr><td>运算符两边加空格</td><td><code>f+s + &lt;Esc&gt;</code> 然后 <code>;.</code> <code>;.</code>（<code>;</code> 找下一个 +，<code>.</code> 重复）</td></tr>
+<tr><td>对选中多行都执行 .</td><td><code>:'&lt;,'&gt;normal .</code> —— 把上次修改应用到每一行</td></tr>
+</table></div></div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section id="s-visual" data-f="3">
+<h2><span class="no">7</span>可视模式 / 列（块）编辑<span class="stars s3">★★★</span></h2>
+<div class="tbl"><table>
+<tr><th>按键</th><th>作用</th><th>help</th></tr>
+<tr class="e" data-k="可视 字符 行 块 选择"><td class="k"><span class="key">v V Ctrl-V</span></td><td>字符 / 行 / 块选择（书 Hack 33）</td><td class="h">visual-mode</td></tr>
+<tr class="e" data-k="重新选择 上次选区 gv"><td class="k"><span class="key">gv</span></td><td>重新选中上一次的选区（操作完还想再操作一次时）</td><td class="h">gv</td></tr>
+<tr class="e" data-k="选区 另一端 切换 o O"><td class="k"><span class="key">o &nbsp; O</span></td><td>光标跳到选区另一端（调整起点）；块模式下 <code>O</code> 跳到同行另一角</td><td class="h">v_o</td></tr>
+<tr class="e" data-k="选中 上次 粘贴 文本 `[v`]"><td class="k"><span class="key">`[v`]</span></td><td>选中刚刚粘贴/修改的文本（粘贴后想马上缩进/调整时）</td><td class="h">`[</td></tr>
+<tr class="e" data-k="块 插入 每行 前面 I"><td class="k"><span class="key">Ctrl-V … I text Esc</span></td><td>在块的左侧给每一行插入 text</td><td class="h">v_b_I</td></tr>
+<tr class="e" data-k="块 追加 每行 行尾 $A 长度不同"><td class="k"><span class="key">Ctrl-V … $ A text Esc</span></td><td>在每一行<b>行尾</b>追加（各行长度不同也行）</td><td class="h">v_b_A</td></tr>
+<tr class="e" data-k="块 修改 c 列替换"><td class="k"><span class="key">Ctrl-V … c text Esc</span></td><td>把每一行块内的内容都改成 text</td><td class="h">v_b_c</td></tr>
+<tr class="e" data-k="块 替换 字符 r 全部"><td class="k"><span class="key">v … r{c}</span></td><td>选区里每个字符都替换成 c（画分隔线：<code>V</code> 选一行 <code>r-</code>）</td><td class="h">v_r</td></tr>
+<tr class="e" data-k="选区 大小写 u U ~"><td class="k"><span class="key">v … u / U / ~</span></td><td>选区转小写 / 大写 / 反转（书 Hack 52）</td><td class="h">v_U</td></tr>
+<tr class="e" data-k="缩进 保持 选区 &gt;gv"><td class="k"><span class="key">v … &gt; &lt; &nbsp; 3&gt;</span></td><td>缩进选区；<code>3&gt;</code> 一次缩进 3 级。书 Hack 44 推荐 <code>vnoremap &lt; &lt;gv</code>，缩进后保持选中</td><td class="h">v_&gt;</td></tr>
+<tr class="e" data-k="粘贴 替换选区 不覆盖 寄存器 P"><td class="k"><span class="key">v … p &nbsp;/&nbsp; v … P</span></td><td>用寄存器内容替换选区。<b>p 会把被替换掉的内容存入无名寄存器，P 不会</b>（可以连续用同一段内容替换多处）</td><td class="h">v_P</td></tr>
+<tr class="e" data-k="选区 写入 文件 另存 部分"><td class="k"><span class="key">v … :w part.txt</span></td><td>把选中的行写到新文件（书 Hack 30）；<code>:w &gt;&gt; f</code> 追加</td><td class="h">:w_f</td></tr>
+<tr class="e" data-k="选区 复制到 剪贴板 系统"><td class="k"><span class="key">v … "+y &nbsp; :%y+</span></td><td>选区 / 全文复制到系统剪贴板（书 Hack 29）</td><td class="h">quoteplus</td></tr>
+<tr class="e" data-k="选择模式 select gh"><td class="k"><span class="key">gh gH</span></td><td>Select 模式（输入字符直接替换选区，类似普通编辑器）</td><td class="h">Select-mode</td></tr>
+</table></div>
+<div class="card e" data-k="项目符号 列表 bullet 块插入 每行 前面 加 星号"><h4><span class="t">给多行加项目符号 / 注释前缀</span><span class="stars s3">★★★</span><span class="h">v_b_I</span></h4>
+<div class="ba"><div><div class="lab">之前</div><pre>Vi / Vim Tips and Tricks
+Linux Tutorials
+SSH Tips and Tricks
+Productivity Tips</pre></div>
+<div><div class="lab">之后</div><pre>	* Vi / Vim Tips and Tricks
+	* Linux Tutorials
+	* SSH Tips and Tricks
+	* Productivity Tips</pre></div></div>
+<ol class="steps"><li>光标放第一行行首，<code>Ctrl-V</code></li><li><code>3j</code>（或 <code>}</code> 到段尾）选中第一列</li><li><code>I</code> 然后输入 <code>&lt;Tab&gt;* </code></li><li><code>Esc</code> —— 文字会出现在所有行（书写的 ESC ESC，其实一次就够）</li></ol>
+<p class="src">Bonus Hack 1</p>
+<p>替代方案：<code>vip:norm I* </code> 或 <code>:'&lt;,'&gt;s/^/* /</code>。块插入的好处是可以插在任意<b>列</b>，不只是行首。</p></div>
+<div class="card e" data-k="行尾 追加 分号 逗号 长度不同 $A 块"><h4><span class="t">长度不一的多行，行尾统一追加</span><span class="stars s3">★★★</span><span class="h">v_b_A</span></h4>
+<div class="ba"><div><div class="lab">之前</div><pre>int a = 1
+long_name = 2
+b = 3</pre></div>
+<div><div class="lab">Ctrl-V 2j $ A; Esc</div><pre>int a = 1;
+long_name = 2;
+b = 3;</pre></div></div>
+<p>关键是 <code>$</code>：不按 <code>$</code> 时 <code>A</code> 会在块的右边界追加并用空格补齐；按了 <code>$</code> 才会追加到各自行尾。等价：<code>:'&lt;,'&gt;norm A;</code></p></div>
+<div class="card e" data-k="删除 一列 列删除 去掉 前几个字符 块删除"><h4><span class="t">删掉/复制一整列</span><span class="stars s2">★★</span></h4>
+<pre>100     John Doe        DBA
+200     John Smith      Sysadmin
+300     Raj Patel       Developer</pre>
+<p>想删除第一列编号：光标在 1 上，<code>Ctrl-V 2j e</code> 再 <code>w</code>（选到名字前）→ <code>d</code>。想复制“名字列”到别处：块选后 <code>y</code>，到目标位置 <code>p</code>，会以<b>块</b>的形式粘贴（插入到每一行对应列）。</p></div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section id="s-number" data-f="2">
+<h2><span class="no">8</span>数字递增 &amp; 生成序列<span class="stars s2">★★</span></h2>
+<div class="tbl"><table>
+<tr><th>按键</th><th>作用</th><th>help</th></tr>
+<tr class="e" data-k="数字 加一 减一 增加 递增 递减 ctrl-a ctrl-x"><td class="k"><span class="key">Ctrl-A &nbsp; Ctrl-X</span></td><td>光标处（或本行光标之后第一个）数字 +1 / −1；<code>5 Ctrl-A</code> 加 5（书 Hack 48）。光标不必在数字上！</td><td class="h">CTRL-A</td></tr>
+<tr class="e" data-k="选区 每行 数字 都加 v_ctrl-a"><td class="k"><span class="key">v … Ctrl-A</span></td><td>选区里<b>每一行</b>的第一个数字都 +1（或 +count）</td><td class="h">v_CTRL-A</td></tr>
+<tr class="e" data-k="递增序列 编号 自增 g ctrl-a 等差 序号 1 2 3"><td class="k"><span class="key">v … g Ctrl-A</span></td><td><b>生成递增序列</b>：第1行+1，第2行+2，第3行+3…；<code>2g Ctrl-A</code> 步长为2</td><td class="h">v_g_CTRL-A</td></tr>
+<tr class="e" data-k="递减序列 g ctrl-x"><td class="k"><span class="key">v … g Ctrl-X</span></td><td>生成递减序列</td><td class="h">v_g_CTRL-X</td></tr>
+<tr class="e" data-k="十六进制 二进制 字母 递增 nrformats alpha 八进制 007"><td class="k"><span class="key">:set nf+=alpha</span></td><td><code>'nrformats'</code>：<code>alpha</code> 让 a→b 也能递增；<code>hex</code> 处理 0x1F；<code>bin</code> 处理 0b101。<b>坑：</b>若含 <code>octal</code>，<code>007</code> +1 会变 <code>010</code>（defaults.vim 已去掉 octal）</td><td class="h">'nrformats'</td></tr>
+</table></div>
+<div class="card e" data-k="生成 1到10 序号 编号 列表 g ctrl-a 递增序列"><h4><span class="t">一秒生成编号 1..10</span><span class="stars s3">★★★</span><span class="h">v_g_CTRL-A</span></h4>
+<div class="ba"><div><div class="lab">步骤</div><pre>i0. item&lt;Esc&gt;   写一行
+yy9p             复制出 10 行（全是 0.）
+vip  或  ggVG    选中这 10 行
+g Ctrl-A         变成 1..10</pre></div>
+<div><div class="lab">结果</div><pre>1. item
+2. item
+3. item
+…
+10. item</pre></div></div>
+<p>其他写法：<code>:put =range(1,10)</code>（直接插入 1~10 十行）；<code>:for i in range(1,5) | put ='id_'.i | endfor</code>；或宏 <code>qaYp&lt;C-a&gt;q8@a</code>。</p></div>
+<div class="card e" data-k="插入一项 后面编号 全部加一 重新编号 renumber submatch"><h4><span class="t">列表中间插入一条，后面编号全部 +1</span><span class="stars s2">★★</span></h4>
+<pre>Article 1: Vi and Vim Editor: 3 Steps To Enable Thesaurus Option
+Article 2: Vim Autocommand: 3 Steps to Add Custom Header To Your File
+Article 3: 5 Awesome Examples For Automatic Word Completion Using CTRL-X
+…
+Article 12: Convert Vim Editor to Beautiful Source Code Browser</pre>
+<div class="ba"><div><div class="lab">书 Hack 90 例11（表达式替换）</div><pre>:4,$s/\d\+/\=submatch(0) + 1/</pre></div>
+<div><div class="lab">更简单：可视 Ctrl-A</div><pre>光标到 Article 3 那行
+Vjjjj…G 选到最后一行
+Ctrl-A    每行第一个数字 +1</pre></div></div>
+<p>注意书中的范围是 <code>4,$</code> 因为第 1 行是标题。两种做法都只改每行<b>第一个</b>数字，所以 “3 Steps” 里的 3 不会被改。</p></div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section id="s-regs" data-f="2">
+<h2><span class="no">9</span>寄存器<span class="stars s2">★★</span></h2>
+<p class="lead">寄存器 = 多个剪贴板。用法：<code>"{reg}</code> + 动作，例如 <code>"ayy</code>、<code>"ap</code>。查看所有：<code>:reg</code> 或 <code>:reg a0"</code>。</p>
+<div class="tbl"><table>
+<tr><th>寄存器</th><th>内容</th><th>help</th></tr>
+<tr class="e" data-k="无名 寄存器 默认"><td class="k"><span class="key">""</span></td><td>无名寄存器：最后一次 d/c/y/x 的内容，<code>p</code> 默认用它</td><td class="h">quotequote</td></tr>
+<tr class="e" data-k="复制 寄存器 0 最近 yank 被删除覆盖"><td class="k"><span class="key">"0</span></td><td><b>最近一次 yank</b>（删除不会覆盖它）→ 复制后又删了点东西，用 <code>"0p</code> 粘回复制内容</td><td class="h">quote0</td></tr>
+<tr class="e" data-k="删除 历史 恢复 1 到 9"><td class="k"><span class="key">"1 … "9</span></td><td>最近 9 次<b>多行/整行</b>删除，逐级下推（书 Hack 41、85）</td><td class="h">quote1</td></tr>
+<tr class="e" data-k="小删除 寄存器 减号"><td class="k"><span class="key">"-</span></td><td>行内的小删除（如 <code>dw</code>、<code>x</code>）</td><td class="h">quote-</td></tr>
+<tr class="e" data-k="命名 寄存器 a-z 追加 大写"><td class="k"><span class="key">"a-"z &nbsp; "A-"Z</span></td><td>命名寄存器；<b>大写表示追加</b>到对应小写寄存器（书 Hack 35）</td><td class="h">quote_alpha</td></tr>
+<tr class="e" data-k="黑洞 寄存器 删除 不覆盖 下划线"><td class="k"><span class="key">"_</span></td><td>黑洞：<code>"_dd</code> 删除但不影响任何寄存器</td><td class="h">quote_</td></tr>
+<tr class="e" data-k="系统 剪贴板 + *"><td class="k"><span class="key">"+ &nbsp; "*</span></td><td>系统剪贴板 / X11 选择区（macOS 两者相同）。<code>set clipboard=unnamed</code> 让 y/p 直接走系统剪贴板</td><td class="h">quoteplus</td></tr>
+<tr class="e" data-k="文件名 当前 寄存器 % #"><td class="k"><span class="key">"% &nbsp; "#</span></td><td>当前文件名 / 交替文件名（书 Hack 84：<code>"%p</code> 粘贴文件名）</td><td class="h">quote%</td></tr>
+<tr class="e" data-k="上次 插入 文本 寄存器 点"><td class="k"><span class="key">".</span></td><td>上次插入的文本</td><td class="h">quote.</td></tr>
+<tr class="e" data-k="上次 命令 冒号 寄存器"><td class="k"><span class="key">":</span></td><td>上次执行的命令行（<code>@:</code> 就是执行它）</td><td class="h">quote:</td></tr>
+<tr class="e" data-k="上次 搜索 寄存器 斜杠"><td class="k"><span class="key">"/</span></td><td>上次搜索模式；<code>:let @/='foo'</code> 可直接设置高亮而不跳转</td><td class="h">quote/</td></tr>
+<tr class="e" data-k="表达式 寄存器 计算 等号"><td class="k"><span class="key">"=</span></td><td>表达式寄存器：<code>"=5*1024&lt;CR&gt;p</code> 粘贴计算结果</td><td class="h">quote=</td></tr>
+</table></div>
+<div class="card e" data-k="插入模式 粘贴 寄存器 ctrl-r 计算器 表达式"><h4><span class="t">插入模式里粘贴寄存器 / 当计算器用</span><span class="stars s3">★★★</span><span class="h">i_CTRL-R</span></h4>
+<div class="tbl"><table>
+<tr><td><code>Ctrl-R a</code></td><td>插入寄存器 a（不用退出插入模式）</td></tr>
+<tr><td><code>Ctrl-R 0</code> / <code>Ctrl-R +</code></td><td>插入最近复制的内容 / 系统剪贴板</td></tr>
+<tr><td><code>Ctrl-R =</code> <code>365*24&lt;CR&gt;</code></td><td>插入 8760 —— <b>随手计算器</b></td></tr>
+<tr><td><code>Ctrl-R =strftime('%F')&lt;CR&gt;</code></td><td>插入今天日期 2026-12-06</td></tr>
+<tr><td><code>Ctrl-R Ctrl-R a</code></td><td>按字面插入（不触发自动缩进、不解释 Ctrl 字符）</td></tr>
+<tr><td><code>Ctrl-R Ctrl-O a</code></td><td>按字面插入且<b>不自动缩进</b>（粘贴代码不错乱）</td></tr>
+</table></div></div>
+<div class="card e" data-k="收集 所有 匹配行 追加 寄存器 TODO 汇总 大写 A"><h4><span class="t">把全文所有 TODO 行收集到一个寄存器 / 剪贴板</span><span class="stars s2">★★</span></h4>
+<pre>:call setreg('a', [])   先清空寄存器 a（常见写法 qaq 也行，但结果开头会多一个空行）
+:g/TODO/yank A         每个匹配行追加到 a（大写 A = 追加）
+:let @+ = @a           送到系统剪贴板；或 :new 然后 "ap 粘到新窗口</pre>
+<p>同理 <code>:g/ERROR/d A</code> 是“剪切并收集”。</p></div>
+<div class="card e" data-k="恢复 误删 删除 找回 1p u . 递增 寄存器"><h4><span class="t">找回第 N 次之前误删的内容：<code>"1pu.u.u.</code></span><span class="stars s2">★★</span><span class="h">redo-register</span></h4>
+<p>原理（书 Hack 41 没解释）：用 <code>"1p</code> 粘贴后，<code>.</code> 重复时会<b>自动把寄存器编号 +1</b>。所以：</p>
+<pre>"1p    粘贴最近一次删除 —— 不对？
+u.     撤销，并粘贴 "2
+u.     撤销，并粘贴 "3   …直到看到想要的</pre>
+<p>注意 <code>"1~"9</code> 只保存<b>整行或多行</b>删除；<code>dw</code> 之类的小删除只在 <code>"-</code>。实在找不到时用 <code>:undolist</code> / <code>:earlier</code>（第 17 节）。</p></div>
+<div class="card e" data-k="复制 文件路径 文件名 剪贴板 expand"><h4><span class="t">复制当前文件的路径到剪贴板</span><span class="stars s2">★★</span></h4>
+<pre>:let @+ = expand('%')      相对路径
+:let @+ = expand('%:p')    绝对路径
+:let @+ = expand('%:t')    仅文件名
+:let @+ = expand('%:p') . ':' . line('.')   路径:行号（贴给同事很方便）</pre></div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section id="s-macro" data-f="2">
+<h2><span class="no">10</span>宏<span class="stars s2">★★</span></h2>
+<div class="tbl"><table>
+<tr><th>按键</th><th>作用</th><th>help</th></tr>
+<tr class="e" data-k="录制 宏 开始 停止 q"><td class="k"><span class="key">qa … q</span></td><td>录制到寄存器 a / 停止</td><td class="h">q</td></tr>
+<tr class="e" data-k="执行 宏 播放 @a 次数"><td class="k"><span class="key">@a &nbsp; 8@a &nbsp; @@</span></td><td>执行一次 / 8 次 / 重复上次的宏。<b>中途出错（如搜索失败）会自动停止</b>，所以可以放心用 <code>999@a</code></td><td class="h">@</td></tr>
+<tr class="e" data-k="宏 追加 继续录制 大写"><td class="k"><span class="key">qA … q</span></td><td>给宏 a <b>追加</b>操作（忘录了最后一步时）</td><td class="h">q</td></tr>
+<tr class="e" data-k="宏 每一行 执行 normal 并行 选区"><td class="k"><span class="key">:%norm @a &nbsp; :'&lt;,'&gt;norm @a</span></td><td>对每一行执行宏（每行独立执行，一行失败不影响别的行）</td><td class="h">:normal</td></tr>
+<tr class="e" data-k="宏 匹配行 执行 g normal"><td class="k"><span class="key">:g/pat/norm @a</span></td><td>只对匹配的行执行宏</td><td class="h">:g</td></tr>
+<tr class="e" data-k="宏 编辑 修改 let 查看"><td class="k"><span class="key">:let @a='…' &nbsp; :reg a</span></td><td>直接编辑 / 查看宏内容</td><td class="h">:let-@</td></tr>
+<tr class="e" data-k="宏 跨文件 执行 argdo bufdo"><td class="k"><span class="key">:argdo norm @a | update</span></td><td>对参数列表里所有文件执行宏并保存</td><td class="h">:argdo</td></tr>
+<tr class="e" data-k="执行 上次 插入文本 当命令 @."><td class="k"><span class="key">@.</span></td><td>把“上次插入的文本”当作命令执行（书 Hack 36 的原理）</td><td class="h">@</td></tr>
+</table></div>
+<div class="card e" data-k="宏 例子 SQL 生成 语句 ALTER USER 每行 批量 模板"><h4><span class="t">书中经典：用宏把名字列表变成 SQL</span><span class="stars s2">★★</span></h4>
+<div class="ba"><div><div class="lab">之前</div><pre>Annette
+Warren
+Anthony
+…（共 9 行）</pre></div>
+<div><div class="lab">之后</div><pre>ALTER USER Annette IDENTIFIED BY 'Annette';
+ALTER USER Warren IDENTIFIED BY 'Warren';
+ALTER USER Anthony IDENTIFIED BY 'Anthony';
+…</pre></div></div>
+<ol class="steps">
+<li><code>qa</code> 开始录制到 a</li>
+<li><code>IALTER USER &lt;Esc&gt;</code> 行首插入</li>
+<li><code>w yw</code> 跳到名字并复制</li>
+<li><code>A IDENTIFIED BY '&lt;Esc&gt;p</code> 行尾追加并粘贴名字</li>
+<li><code>A';&lt;Esc&gt;j</code> 补上结尾并移到下一行</li>
+<li><code>q</code> 停止；<code>8@a</code> 处理剩下 8 行</li>
+</ol>
+<p class="src">Hack 39</p>
+<p><b>硬核替代（一条命令）：</b><code>:%s/.*/ALTER USER &amp; IDENTIFIED BY '&amp;';/</code> —— <code>&amp;</code> 代表整个匹配。规律性强时优先 :s，逻辑复杂（要搜索、跳转、判断）时再用宏。</p></div>
+<div class="card e" data-k="宏 修改 编辑 录错了 寄存器 粘贴 修改 再存回"><h4><span class="t">宏录错了？不用重录，编辑它</span><span class="stars s2">★★</span></h4>
+<ol class="steps">
+<li><code>:new</code> 开个空窗口，<code>"ap</code> 把宏粘贴出来变成文本</li>
+<li>像普通文本一样修改（例：把 FOR 改成 BY）</li>
+<li><code>0"ay$</code> 存回寄存器 a（书 Bonus 5 用的是 <code>"ayy</code>，<b>会多带一个换行</b>，回放时会多执行一次 <code>j</code>/回车——要小心）</li>
+</ol>
+<p>更快：<code>:let @a = '</code> 然后 <code>Ctrl-R Ctrl-R a</code> 把内容插入命令行，编辑后补上 <code>'</code> 回车。或 <code>:let @a = substitute(@a, 'FOR', 'BY', '')</code>。</p></div>
+<div class="card e" data-k="递归 宏 直到 文件末尾 自动 重复 recursive"><h4><span class="t">递归宏：自动跑到文件结束</span><span class="stars s1">★</span></h4>
+<pre>qaq            先清空 a（否则下一步录入时 @a 会执行旧内容）
+qa … j@a q     录制时最后调用自身 @a
+@a             执行，直到某个动作失败（如 j 到了最后一行）为止</pre></div>
+<div class="card e" data-k="宏 计数 递增 编号 生成 复制行 加一 ctrl-a"><h4><span class="t">宏 + Ctrl-A：生成递增数据</span><span class="stars s2">★★</span></h4>
+<pre>server01.example.com
+qa  Yp  Ctrl-A  q     复制一行，数字+1
+50@a                  → server02 … server51</pre>
+<p>注意 <code>Ctrl-A</code> 作用于光标<b>之后</b>的第一个数字，<code>Yp</code> 后光标在行首，所以会改 01。数字 <code>08</code> 在有 octal 的 nrformats 下会出问题（见第 8 节）。</p></div>
+<div class="card e" data-k="插入模式 误输入 命令 F2 撤销 执行 @."><h4><span class="t">忘了自己在插入模式，敲了一串命令？</span><span class="stars s1">★</span></h4>
+<p>书 Hack 36：在插入模式打了 <code>cwjason</code>（本想执行命令），加这个映射后按 <code>F2</code> 就会撤销这段输入，并把它当普通模式命令执行：</p>
+<pre>inoremap &lt;F2&gt; &lt;Esc&gt;u@.</pre>
+<p><code>u</code> 撤销插入，<code>@.</code> 把 <code>".</code>（上次插入的文本）当宏执行。</p></div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section id="s-subst" data-f="3">
+<h2><span class="no">11</span>:s 替换进阶<span class="stars s3">★★★</span></h2>
+<p class="lead">语法：<code>:[range]s/{pattern}/{string}/[flags] [count]</code>。分隔符可以是任意非字母字符，路径替换用 <code>:s#/usr/local#/opt#g</code>。</p>
+<div class="tbl"><table>
+<tr><th>写法</th><th>作用</th><th>help</th></tr>
+<tr class="e" data-k="全文 替换 所有"><td class="k"><span class="key">:%s/old/new/g</span></td><td>全文替换（书 Hack 90 例1）</td><td class="h">:s</td></tr>
+<tr class="e" data-k="确认 替换 交互 逐个 c"><td class="k"><span class="key">:%s/a/b/gc</span></td><td>逐个确认：<code>y</code>替换 <code>n</code>跳过 <code>a</code>全部 <code>q</code>退出 <code>l</code>替换这个后退出 <code>Ctrl-E/Y</code>滚屏（例8）</td><td class="h">:s_c</td></tr>
+<tr class="e" data-k="替换 标志 flag g c i I n e"><td class="k"><span class="key">g c i I n e &amp;</span></td><td>全部 / 确认 / 忽略大小写 / 区分大小写 / 只计数不替换 / 无匹配不报错 / 沿用上次 flag</td><td class="h">:s_flags</td></tr>
+<tr class="e" data-k="接下来 n 行 替换 count"><td class="k"><span class="key">:s/a/b/g 4</span></td><td>从当前行起 4 行内替换（例5）</td><td class="h">:s</td></tr>
+<tr class="e" data-k="复用 上次搜索 模式 空模式"><td class="k"><span class="key">:%s//new/g</span></td><td><b>模式留空 = 使用上次搜索的模式</b>。先用 <code>/</code> 或 <code>*</code> 调好正则（有实时高亮），再替换</td><td class="h">:s</td></tr>
+<tr class="e" data-k="光标下 单词 插入 命令行 替换 ctrl-r ctrl-w"><td class="k"><span class="key">:%s/&lt;C-r&gt;&lt;C-w&gt;/new/g</span></td><td>把光标下的单词填入命令行</td><td class="h">c_CTRL-R_CTRL-W</td></tr>
+<tr class="e" data-k="整个匹配 &amp; \\0"><td class="k"><span class="key">&amp; &nbsp; \0</span></td><td>替换串中代表整个匹配：<code>:s/\d\+/[&amp;]/</code> 给数字加方括号</td><td class="h">s/\&amp;</td></tr>
+<tr class="e" data-k="分组 引用 反向引用 \\1 交换"><td class="k"><span class="key">\( \) \1 \2</span></td><td>分组与引用；<code>\v</code> 下直接写 <code>()</code></td><td class="h">/\(</td></tr>
+<tr class="e" data-k="大小写 转换 替换 首字母大写 \\u \\U \\L \\E"><td class="k"><span class="key">\u \l \U \L \e \E</span></td><td>下一个字符大写/小写；之后全部大写/小写；结束转换</td><td class="h">s/\u</td></tr>
+<tr class="e" data-k="插入 换行 \\r 替换成 换行 拆分"><td class="k"><span class="key">\r</span></td><td><b>替换串中插入换行要用 <code>\r</code></b>（<code>\n</code> 会插入 NUL 显示为 ^@）。模式中匹配换行用 <code>\n</code></td><td class="h">s/\r</td></tr>
+<tr class="e" data-k="上次 替换串 ~"><td class="k"><span class="key">~</span></td><td>替换串中的 <code>~</code> = 上一次的替换串</td><td class="h">s/~</td></tr>
+<tr class="e" data-k="表达式 替换 计算 \\= submatch"><td class="k"><span class="key">\=表达式</span></td><td>替换串以 <code>\=</code> 开头时按 Vim 表达式求值；<code>submatch(0)</code> 是整个匹配，<code>submatch(1)</code> 是第1组</td><td class="h">sub-replace-expression</td></tr>
+<tr class="e" data-k="只替换 选区内 列 块 \\%V"><td class="k"><span class="key">:'&lt;,'&gt;s/\%Va/b/g</span></td><td>只替换<b>块选区</b>内的文本（普通 <code>:'&lt;,'&gt;</code> 是整行）</td><td class="h">/\%V</td></tr>
+<tr class="e" data-k="替换 不改变 搜索历史 keeppatterns"><td class="k"><span class="key">:keeppatterns s/…</span></td><td>替换后不覆盖 <code>@/</code>（脚本/autocmd 里常用）</td><td class="h">:keeppatterns</td></tr>
+</table></div>
+<h3>实战例子</h3>
+<div class="tbl"><table>
+<tr><th>需求</th><th>命令</th></tr>
+<tr class="e" data-k="删除 行尾 空格 空白 trailing"><td>删除行尾空白</td><td><code>:%s/\s\+$//e</code></td></tr>
+<tr class="e" data-k="整词 替换 his her 不误伤"><td>只替换整词 his（不改 This）（例6）</td><td><code>:%s/\&lt;his\&gt;/her/g</code></td></tr>
+<tr class="e" data-k="或 多个词 替换 good nice"><td>good 或 nice 都改成 awesome（例7）</td><td><code>:%s/\(good\|nice\)/awesome/g</code> 或 <code>:%s/\v(good|nice)/awesome/g</code></td></tr>
+<tr class="e" data-k="交换 两个 单词 顺序 姓名"><td>交换 “姓 名” 顺序</td><td><code>:%s/\v(\w+) (\w+)/\2 \1/</code></td></tr>
+<tr class="e" data-k="逗号 拆分 多行 csv 换行"><td>把逗号分隔拆成多行</td><td><code>:s/,\s*/\r/g</code></td></tr>
+<tr class="e" data-k="合并 所有行 一行 逗号 连接"><td>把多行合并成逗号分隔的一行</td><td><code>:%s/\n/, /</code> 然后删掉末尾多余的；或 <code>:%j</code> 再 <code>:s/ /, /g</code></td></tr>
+<tr class="e" data-k="行首 加 行号 编号 line()"><td>每行前写入行号（例9）</td><td><code>:%s/^/\=line('.') . '. '/</code> —— 更灵活：<code>\=printf('%03d ', line('.'))</code></td></tr>
+<tr class="e" data-k="环境变量 HOME 展开 ~ 路径"><td>把 <code>~</code> 换成 $HOME 实际值（例10）</td><td><code>:%s!\~!\=expand('$HOME')!g</code>（分隔符用 ! 因为值里有 /）</td></tr>
+<tr class="e" data-k="句首 大写 首字母 capitalize toupper"><td>句子首字母大写（例12）</td><td><code>:%s/\.\s*\w/\=toupper(submatch(0))/g</code> 或 <code>:%s/\v\.\s*\zs\w/\u&amp;/g</code></td></tr>
+<tr class="e" data-k="驼峰 下划线 snake camel 命名 转换"><td>snake_case → camelCase</td><td><code>:%s/\v_(\l)/\u\1/g</code></td></tr>
+<tr class="e" data-k="驼峰 转 下划线 camel snake"><td>camelCase → snake_case</td><td><code>:%s/\v(\l)(\u)/\1_\l\2/g</code></td></tr>
+<tr class="e" data-k="数字 乘以 计算 替换 价格 翻倍"><td>文件里所有数字 ×2</td><td><code>:%s/\d\+/\=submatch(0)*2/g</code></td></tr>
+<tr class="e" data-k="非贪婪 删除 html 标签"><td>删除所有 HTML 标签</td><td><code>:%s/&lt;[^&gt;]*&gt;//g</code> 或 <code>:%s/&lt;.\{-}&gt;//g</code></td></tr>
+<tr class="e" data-k="引号 替换 单引号 双引号"><td>双引号改单引号（仅字符串内容不含引号时）</td><td><code>:%s/"\([^"]*\)"/'\1'/g</code></td></tr>
+<tr class="e" data-k="dos 换行 ^M 去掉 回车"><td>去掉 Windows 的 <code>^M</code></td><td><code>:%s/\r$//</code> 或 <code>:set ff=unix</code> 再 <code>:w</code></td></tr>
+<tr class="e" data-k="重复 上次 替换 全文 g&amp;"><td>在当前行试了 :s，满意后应用到全文</td><td><code>g&amp;</code>（= <code>:%s//~/&amp;</code>）</td></tr>
+</table></div>
+</section>
+
+<!-- ============ 12 ============ -->
+<section id="s-global" data-f="2">
+<h2><span class="no">12</span>:g 全局命令 —— Vim 的 SQL<span class="stars s2">★★</span></h2>
+<p class="lead"><code>:[range]g/{pattern}/{command}</code>：先标记所有匹配行，再对每一行执行 command。<code>:g!</code> 或 <code>:v</code> 表示对<b>不</b>匹配的行执行。command 默认是 <code>p</code>（打印）。</p>
+<div class="tbl"><table>
+<tr><th>需求</th><th>命令</th></tr>
+<tr class="e" data-k="删除 空行"><td>删除所有空行 / 空白行（书 Hack 34）</td><td><code>:g/^$/d</code> &nbsp; <code>:g/^\s*$/d</code></td></tr>
+<tr class="e" data-k="多个空行 压缩 合并 一个空行"><td>连续多个空行压缩成一个</td><td><code>:g/^$/,/./-j</code>（书）—— 或 <code>:%s/\n\{3,}/\r\r/</code></td></tr>
+<tr class="e" data-k="删除 包含 匹配行 保留 不匹配 v"><td>删除包含 Sales 的行 / 删除<b>不</b>包含的行</td><td><code>:g/Sales/d</code> &nbsp; <code>:v/Sales/d</code>（= <code>:g!/Sales/d</code>）</td></tr>
+<tr class="e" data-k="类似 grep 显示 匹配行 行号"><td>像 grep 一样列出匹配行（带行号）</td><td><code>:g/pat/#</code> 或 <code>:g/pat/nu</code></td></tr>
+<tr class="e" data-k="匹配行 写入 另一个文件 导出 提取"><td>把匹配行追加写入另一个文件（书）</td><td><code>:g/pat/.w &gt;&gt; out.txt</code></td></tr>
+<tr class="e" data-k="反转 文件 倒序 行顺序"><td>反转全文行序（书）</td><td><code>:g/^/m0</code>（选区内反转：<code>:'&lt;,'&gt;g/^/m'&lt;-1</code>）</td></tr>
+<tr class="e" data-k="匹配行 移动 到末尾 集中"><td>把匹配行全部移到文件末尾 / 复制到末尾</td><td><code>:g/TODO/m$</code> &nbsp; <code>:g/TODO/t$</code></td></tr>
+<tr class="e" data-k="每行 复制 一份 重复行"><td>每一行复制一份</td><td><code>:g/^/t.</code></td></tr>
+<tr class="e" data-k="匹配行 执行 普通命令 行尾 追加"><td>匹配行行尾加分号</td><td><code>:g/^\s*return/norm A;</code></td></tr>
+<tr class="e" data-k="C 注释 包裹 匹配行"><td>给匹配行包上 <code>/* */</code>（书用的是 <code>exe "norm! …"</code>，更简单是:）</td><td><code>:g/PATTERN/s#.*#/* &amp; */#</code></td></tr>
+<tr class="e" data-k="匹配行 下一行 删除 操作 偏移"><td>删除每个匹配行的<b>下一行</b></td><td><code>:g/pat/+1d</code></td></tr>
+<tr class="e" data-k="只在 匹配行 替换"><td>只在含 foo 的行里把 a 换 b</td><td><code>:g/foo/s/a/b/g</code></td></tr>
+<tr class="e" data-k="块内 排序 每个块 分别 排序 css 属性"><td><b>对每个块内部分别排序</b>（如 CSS 每个 {} 内的属性）</td><td><code>:g/{$/+1,/}/-1 sort</code></td></tr>
+<tr class="e" data-k="合并 每两行 成一行 join"><td>每两行合并成一行</td><td><code>:g/^/j</code>（:g 在合并后继续处理下一个仍存在的标记行）</td></tr>
+<tr class="e" data-k="删除 重复行 去重 不排序 保持顺序"><td>删除重复行（不需相邻，保持原顺序）</td><td><code>:g/^\(.*\)\n\_.*\n\1$/d</code> 慢；推荐 <code>:sort u</code> 或 <code>:%!awk '!a[$0]++'</code></td></tr>
+<tr class="e" data-k="匹配行 收集 寄存器 复制 yank"><td>收集匹配行到寄存器</td><td><code>:call setreg('a',[])</code> 然后 <code>:g/pat/y A</code></td></tr>
+<tr class="e" data-k="上下文 显示 匹配 z#"><td>显示每个匹配及其上下文</td><td><code>:g/pat/z#.3</code></td></tr>
+</table></div>
+<div class="card e" data-k="g 嵌套 范围 两个模式之间 区间 函数内"><h4><span class="t">:g 后面接“相对范围”</span><span class="stars s1">★</span></h4>
+<p>:g 的 command 里，范围是相对于每个匹配行的。例：给每个 <code>BEGIN</code> 到 <code>END</code> 之间的内容缩进：</p>
+<pre>:g/BEGIN/+1,/END/-1 &gt;</pre>
+<p>“从匹配行的下一行，到之后第一个 END 的上一行”执行 <code>&gt;</code>。</p></div>
+</section>
+
+<!-- ============ 13 ============ -->
+<section id="s-ex" data-f="2">
+<h2><span class="no">13</span>Ex 范围 / :t :m :norm / 外部过滤<span class="stars s2">★★</span></h2>
+<div class="grid2">
+<div class="tbl"><table>
+<tr><th>范围</th><th>含义</th></tr>
+<tr class="e" data-k="范围 当前行 最后一行 全文"><td><code>. $ %</code></td><td>当前行 / 最后一行 / 全文(=1,$)</td></tr>
+<tr class="e" data-k="范围 相对 当前行 加 减"><td><code>.,+5</code> <code>-3,.</code></td><td>当前行起 6 行 / 上 3 行到当前</td></tr>
+<tr class="e" data-k="范围 标记 选区"><td><code>'a,'b</code> <code>'&lt;,'&gt;</code></td><td>标记之间 / 上次可视选区</td></tr>
+<tr class="e" data-k="范围 模式 搜索 之间"><td><code>/start/,/end/</code></td><td>从下一个 start 行到其后的 end 行</td></tr>
+<tr class="e" data-k="范围 分号 相对"><td><code>/foo/;+3</code></td><td><code>;</code> 让后半部分相对前半部分计算</td></tr>
+<tr class="e" data-k="范围 计数 冒号 自动"><td><code>5:</code></td><td>普通模式先按 5 再按 : → 自动填 <code>:.,.+4</code></td></tr>
+</table></div>
+<div class="tbl"><table>
+<tr><th>命令</th><th>含义</th></tr>
+<tr class="e" data-k="复制行 t co copy 不用寄存器"><td><code>:t</code> (<code>:co</code>)</td><td>复制行到某处：<code>:t.</code> 复制本行到下方；<code>:5t0</code> 第5行复制到开头；<code>:1,3t$</code></td></tr>
+<tr class="e" data-k="移动行 m move 上移 下移"><td><code>:m</code></td><td>移动行：<code>:m+1</code> 下移一行；<code>:m-2</code> 上移；<code>:m0</code> 到开头；<code>:'&lt;,'&gt;m'&gt;+1</code> 选区下移</td></tr>
+<tr class="e" data-k="删除 范围 行"><td><code>:d</code> <code>:y</code></td><td><code>:10,20d</code>；<code>:.,$y</code>；<code>:20,$d a</code>（删到寄存器 a）</td></tr>
+<tr class="e" data-k="normal 每行 执行 普通命令"><td><code>:norm</code></td><td><code>:%norm A;</code> 每行加分号；<code>:'&lt;,'&gt;norm .</code>；<code>:norm!</code> 不使用映射</td></tr>
+<tr class="e" data-k="插入 文件 内容 读取 r"><td><code>:r</code></td><td><code>:r file</code> 插入文件；<code>:0r file</code> 插入到开头；<code>:r !date</code> 插入命令输出（书 Hack 20）</td></tr>
+<tr class="e" data-k="插入 表达式 put 结果"><td><code>:put</code></td><td><code>:put a</code> 寄存器按行粘贴（字符级的也会变行）；<code>:put =range(1,5)</code>；<code>:put =execute('ls')</code></td></tr>
+</table></div>
+</div>
+<div class="card e" data-k="外部命令 过滤 排序 格式化 json jq 管道 !"><h4><span class="t">用外部命令过滤文本：<code>!{motion}</code> / <code>:{range}!cmd</code></span><span class="stars s3">★★★</span><span class="h">!</span></h4>
+<p>把选中的行作为 stdin 交给外部命令，用 stdout <b>替换</b>原文。Unix 工具全变成 Vim 的编辑命令：</p>
+<div class="tbl"><table>
+<tr><td><code>:%!jq .</code></td><td>格式化整个 JSON 文件</td></tr>
+<tr><td><code>:%!python3 -m json.tool</code></td><td>同上（无 jq 时）</td></tr>
+<tr><td><code>!ip sort -t, -k2n</code></td><td>当前段落按第 2 个逗号字段数字排序（普通模式输入 <code>!ip</code> 后 Vim 自动填好 <code>:.,.+N!</code>）</td></tr>
+<tr><td><code>:'&lt;,'&gt;!column -t</code></td><td>把选中的行按空白对齐成表格（替代书 Hack 47 的 Align 插件）</td></tr>
+<tr><td><code>!!date</code> / <code>:.!date</code></td><td>用命令输出替换当前行</td></tr>
+<tr><td><code>:.!sh</code> / <code>:.!bash</code></td><td><b>把当前行当 shell 命令执行</b>，结果替换该行</td></tr>
+<tr><td><code>:'&lt;,'&gt;!bc</code></td><td>把选中的算式（如 <code>3*7</code>）替换成结果</td></tr>
+<tr><td><code>:%!xxd</code> / <code>:%!xxd -r</code></td><td>二进制转十六进制视图 / 改完转回（配合 <code>vim -b</code>，书 Bonus 14）</td></tr>
+<tr><td><code>:w !cmd</code></td><td>注意空格！把缓冲区<b>送给</b> cmd 的 stdin，不改原文，例 <code>:w !python3</code> 直接运行当前文件内容</td></tr>
+</table></div></div>
+<div class="card e" data-k="排序 sort 去重 数字 反向 按列 按字段 uniq"><h4><span class="t">内置 :sort 的完整用法</span><span class="stars s2">★★</span><span class="h">:sort</span></h4>
+<div class="tbl"><table>
+<tr><td><code>:sort</code> / <code>:sort!</code></td><td>升序 / 降序（书 Hack 40）</td></tr>
+<tr><td><code>:sort i</code> / <code>:sort u</code></td><td>忽略大小写 / 排序并去重（可组合 <code>:sort! ui</code>）</td></tr>
+<tr><td><code>:sort n</code></td><td>按行中<b>第一个数字</b>排序（否则 10 排在 9 前面）；<code>x</code> 十六进制、<code>f</code> 浮点</td></tr>
+<tr><td><code>:sort /[^,]*,/</code></td><td><b>跳过</b>匹配部分，按其后内容排序 → 按 CSV 第二列排序</td></tr>
+<tr><td><code>:sort /\d\{4}-\d\d-\d\d/ r</code></td><td>加 <code>r</code>：按<b>匹配到的部分</b>排序 → 按行中的日期排序（无论日期出现在行的哪个位置）</td></tr>
+<tr><td><code>:sort /.*\%10v/</code></td><td>按第 10 列之后的内容排序</td></tr>
+<tr><td><code>:uniq</code></td><td>Vim 9.1 新命令：只去掉相邻重复行，不排序</td></tr>
+<tr><td><code>vip:sort</code></td><td>只排序当前段落（书里用的 <code>:'&lt;,'&gt;!sort</code> 是调用外部 sort，内置的更快更可移植）</td></tr>
+</table></div></div>
+</section>
+
+<!-- ============ 14 ============ -->
+<section id="s-cmdline" data-f="2">
+<h2><span class="no">14</span>命令行（: 和 /）编辑技巧<span class="stars s2">★★</span></h2>
+<div class="tbl"><table>
+<tr><th>按键</th><th>作用</th><th>help</th></tr>
+<tr class="e" data-k="命令行 插入 光标下 单词 ctrl-r ctrl-w"><td class="k"><span class="key">Ctrl-R Ctrl-W</span></td><td>插入光标下的 word（<code>Ctrl-R Ctrl-A</code> 插入 WORD，<code>Ctrl-R Ctrl-L</code> 插入整行，<code>Ctrl-R Ctrl-F</code> 插入文件名）</td><td class="h">c_CTRL-R_CTRL-W</td></tr>
+<tr class="e" data-k="命令行 插入 寄存器 搜索模式 ctrl-r /"><td class="k"><span class="key">Ctrl-R {reg}</span></td><td>插入寄存器：<code>Ctrl-R /</code> 上次搜索、<code>Ctrl-R "</code> 刚复制的、<code>Ctrl-R =</code> 表达式</td><td class="h">c_CTRL-R</td></tr>
+<tr class="e" data-k="命令行窗口 历史 编辑 q: ctrl-f"><td class="k"><span class="key">q: &nbsp; Ctrl-F</span></td><td>打开命令历史窗口（Normal 模式 <code>q:</code>，或命令行中按 <code>Ctrl-F</code>），可以用 Vim 全部编辑能力修改历史命令后回车执行</td><td class="h">cmdwin</td></tr>
+<tr class="e" data-k="命令行 历史 前缀 上翻"><td class="k"><span class="key">:s&lt;Up&gt;</span></td><td>输入前缀后按 ↑：只翻以 <code>s</code> 开头的历史</td><td class="h">c_&lt;Up&gt;</td></tr>
+<tr class="e" data-k="命令行 行首 行尾 删除 单词"><td class="k"><span class="key">Ctrl-B Ctrl-E Ctrl-W Ctrl-U</span></td><td>行首 / 行尾 / 删前一个词 / 删到行首</td><td class="h">c_CTRL-B</td></tr>
+<tr class="e" data-k="命令行 补全 列出 所有 ctrl-d"><td class="k"><span class="key">Ctrl-D &nbsp; Tab</span></td><td>列出所有可能补全 / 逐个补全（书 Ch1 <code>:help&lt;C-d&gt;</code>）</td><td class="h">c_CTRL-D</td></tr>
+<tr class="e" data-k="文件名 修饰符 路径 扩展名 目录 % :p :h :t :r :e"><td class="k"><span class="key">%:p %:h %:t %:r %:e</span></td><td>当前文件的 绝对路径 / 目录 / 文件名 / 去扩展名 / 扩展名（书 Hack 78）。<code>:e %:h/other.c</code> 打开同目录文件；<code>:!gcc % -o %:r</code></td><td class="h">filename-modifiers</td></tr>
+<tr class="e" data-k="命令行 当前目录 打开 同目录 %%"><td class="k"><span class="key">:e %:h/&lt;Tab&gt;</span></td><td>在当前文件所在目录下补全文件名</td><td class="h">%:h</td></tr>
+<tr class="e" data-k="多个 命令 管道 连接 竖线"><td class="k"><span class="key">cmd1 | cmd2</span></td><td>一行执行多个 Ex 命令：<code>:%s/a/b/ge | update</code></td><td class="h">:bar</td></tr>
+<tr class="e" data-k="命令输出 过滤 filter 只显示 匹配"><td class="k"><span class="key">:filter /pat/ cmd</span></td><td>过滤命令输出：<code>:filter /\.py/ ls</code>、<code>:filter /git/ oldfiles</code>、<code>:filter /leader/ map</code></td><td class="h">:filter</td></tr>
+<tr class="e" data-k="命令输出 保存 复制 redir execute 到缓冲区"><td class="k"><span class="key">:put =execute('map')</span></td><td>把任意命令的输出插入当前缓冲区（以前要用 <code>:redir @a</code>…<code>:redir END</code>）</td><td class="h">execute()</td></tr>
+<tr class="e" data-k="Ex 模式 连续 执行 命令 Q gQ"><td class="k"><span class="key">gQ &nbsp; :vi</span></td><td>进入 Ex 模式连续执行 : 命令 / 退出（书 Bonus 11 用的是 <code>Q</code>，<code>gQ</code> 支持补全等编辑功能）</td><td class="h">gQ</td></tr>
+</table></div>
+</section>
+
+<!-- ============ 15 ============ -->
+<section id="s-jump" data-f="2">
+<h2><span class="no">15</span>跳转 / 标记 / 代码导航<span class="stars s2">★★</span></h2>
+<div class="tbl"><table>
+<tr><th>按键</th><th>作用</th><th>help</th></tr>
+<tr class="e" data-k="跳转 后退 前进 jumplist ctrl-o ctrl-i 返回"><td class="k"><span class="key">Ctrl-O &nbsp; Ctrl-I</span></td><td>跳转列表后退 / 前进（跨文件），<code>:jumps</code> 查看，<code>3 Ctrl-O</code> 退 3 步（书 Hack 12）。G、/、%、n、标记跳转等都会记录</td><td class="h">jumplist</td></tr>
+<tr class="e" data-k="上次 修改 位置 改动列表 g; changelist"><td class="k"><span class="key">g; &nbsp; g,</span></td><td>在<b>修改历史</b>中后退 / 前进 —— 回到刚才改代码的地方；<code>:changes</code> 查看（书 Bonus 8）</td><td class="h">g;</td></tr>
+<tr class="e" data-k="回到 上次 插入 位置 继续 输入 gi"><td class="k"><span class="key">gi</span></td><td>跳到上次退出插入模式的位置<b>并进入插入模式</b>（翻上去看了一眼代码再回来继续写）</td><td class="h">gi</td></tr>
+<tr class="e" data-k="两次 跳转 之间 切换 来回 ``"><td class="k"><span class="key">`` &nbsp; ''</span></td><td>回到上次跳转前的位置（再按一次回来）</td><td class="h">``</td></tr>
+<tr class="e" data-k="上次 修改 位置 标记 `."><td class="k"><span class="key">`. &nbsp; '.</span></td><td>上次修改的位置</td><td class="h">`.</td></tr>
+<tr class="e" data-k="上次 插入 停止 位置 `^"><td class="k"><span class="key">`^</span></td><td>上次退出插入模式的位置</td><td class="h">`^</td></tr>
+<tr class="e" data-k="上次 退出 文件 位置 `&quot; 打开 恢复"><td class="k"><span class="key">`"</span></td><td>上次关闭该文件时的位置（defaults.vim 已配置打开文件时自动跳回）</td><td class="h">`quote</td></tr>
+<tr class="e" data-k="上次 粘贴 复制 修改 开头 结尾 `[ `]"><td class="k"><span class="key">`[ &nbsp; `]</span></td><td>上次修改/复制文本的开头 / 结尾</td><td class="h">`[</td></tr>
+<tr class="e" data-k="上次 可视 选区 开头 结尾 `&lt; `&gt;"><td class="k"><span class="key">`&lt; &nbsp; `&gt;</span></td><td>上次可视选区开头 / 结尾</td><td class="h">`&lt;</td></tr>
+<tr class="e" data-k="书签 标记 设置 mark 本地"><td class="k"><span class="key">ma &nbsp; `a &nbsp; 'a</span></td><td>设标记 a / 跳到精确位置 / 跳到所在行首（书 Hack 15）。可当 motion：<code>d`a</code> <code>y'a</code></td><td class="h">m</td></tr>
+<tr class="e" data-k="全局 书签 跨文件 大写 标记"><td class="k"><span class="key">mA &nbsp; `A</span></td><td>大写标记是全局的，可跨文件跳转（书 Hack 16），常用于给 vimrc 等常改文件打书签</td><td class="h">mark</td></tr>
+<tr class="e" data-k="最近 打开 文件 '0 viminfo"><td class="k"><span class="key">'0</span></td><td>上次退出 Vim 时所在的文件和位置（<code>'1</code>…<code>'9</code> 更早）</td><td class="h">'0</td></tr>
+<tr class="e" data-k="列出 删除 标记 marks delmarks"><td class="k"><span class="key">:marks &nbsp; :delm a &nbsp; :delm!</span></td><td>列出标记（书 Hack 17）/ 删除标记 a / 删除所有小写标记</td><td class="h">:marks</td></tr>
+<tr class="e" data-k="变量 定义 声明 局部 全局 gd gD"><td class="k"><span class="key">gd &nbsp; gD</span></td><td>跳到局部 / 全局声明（书 Hack 46，无需 ctags）</td><td class="h">gd</td></tr>
+<tr class="e" data-k="未匹配 括号 外层 代码块 开头 [{ [("><td class="k"><span class="key">[( [{ ]) ]}</span></td><td>跳到外层未闭合的 ( { 或 ) }（书 Hack 10）—— 在长函数里跳到块开头</td><td class="h">[(</td></tr>
+<tr class="e" data-k="方法 函数 开头 结尾 [m ]m"><td class="k"><span class="key">[m ]m [M ]M</span></td><td>跳到上/下一个方法开始/结束（Java/C++ 风格 class）</td><td class="h">[m</td></tr>
+<tr class="e" data-k="注释 块 开头 [/"><td class="k"><span class="key">[/ ]/</span></td><td>C 风格注释 <code>/* */</code> 的开头 / 结尾</td><td class="h">[/</td></tr>
+<tr class="e" data-k="宏定义 define 跳转 [d [D"><td class="k"><span class="key">[d &nbsp; [D &nbsp; [ Ctrl-D</span></td><td>显示 / 列出 / 跳到光标下宏的 #define</td><td class="h">[d</td></tr>
+<tr class="e" data-k="打开 光标下 文件名 gf 新窗口 新标签"><td class="k"><span class="key">gf &nbsp; Ctrl-W f &nbsp; Ctrl-W gf</span></td><td>打开光标下的文件 / 在新窗口 / 在新标签页（书 Hack 73）。<code>:set path+=**</code> 让它递归找子目录</td><td class="h">gf</td></tr>
+<tr class="e" data-k="打开 文件 跳到 行号 file:line 编译 错误 gF"><td class="k"><span class="key">gF</span></td><td>打开 <code>main.c:42</code> 这种文本并<b>跳到第 42 行</b>（看日志/报错神器）</td><td class="h">gF</td></tr>
+<tr class="e" data-k="打开 链接 URL 浏览器 gx"><td class="k"><span class="key">gx</span></td><td>用系统默认程序打开光标下的 URL/文件（9.1 中由 <code>:Open</code> 实现）</td><td class="h">gx</td></tr>
+<tr class="e" data-k="man 手册 文档 查询 K keywordprg"><td class="k"><span class="key">K &nbsp; 3K</span></td><td>对光标下单词运行 <code>'keywordprg'</code>（默认 man）；<code>3K</code> 查 man 第 3 节（书 Hack 45）。<code>:set kp=perldoc\ -f</code>、Python 用 <code>:set kp=pydoc3</code></td><td class="h">K</td></tr>
+<tr class="e" data-k="ctags 标签 跳转 定义 ctrl-] ctrl-t"><td class="k"><span class="key">Ctrl-] &nbsp; Ctrl-T</span></td><td>跳到 tag 定义 / 返回（需要 <code>ctags -R .</code> 生成 tags 文件，书 Hack 18）</td><td class="h">CTRL-]</td></tr>
+<tr class="e" data-k="ctags 多个 定义 选择 g] g ctrl-]"><td class="k"><span class="key">g] &nbsp; g Ctrl-]</span></td><td>同名 tag 有多个时列出让你选 / 只有一个就直接跳</td><td class="h">g]</td></tr>
+<tr class="e" data-k="tag 命令 ta ts tn tp 模糊"><td class="k"><span class="key">:ta /^get &nbsp; :ts :tn :tp</span></td><td>按正则跳 tag 并遍历结果（书 Hack 18）</td><td class="h">:tag</td></tr>
+<tr class="e" data-k="预览 定义 窗口 ctrl-w }"><td class="k"><span class="key">Ctrl-W } &nbsp; Ctrl-W z</span></td><td>在预览窗口里显示 tag 定义（光标不动）/ 关闭预览窗口</td><td class="h">CTRL-W_}</td></tr>
+</table></div>
+<div class="card e" data-k="打开文件 命令行 跳到 搜索 位置 +/ 行号"><h4><span class="t">打开文件时直接跳到某个用户 / 某行</span><span class="stars s2">★★</span></h4>
+<pre>$ vim +/^jsmith /etc/passwd    打开并跳到第一个 jsmith 行（书 Hack 14）
+$ vim +143 file                跳到第 143 行
+$ vim + file                   跳到最后一行
+$ vim -t main                  直接打开 main 函数定义所在文件</pre></div>
+</section>
+
+<!-- ============ 16 ============ -->
+<section id="s-insert" data-f="2">
+<h2><span class="no">16</span>插入模式技巧 &amp; 补全<span class="stars s2">★★</span></h2>
+<div class="tbl"><table>
+<tr><th>按键（插入模式）</th><th>作用</th><th>help</th></tr>
+<tr class="e" data-k="插入模式 执行 一个 普通命令 临时 ctrl-o"><td class="k"><span class="key">Ctrl-O {cmd}</span></td><td>执行一个普通模式命令后自动回到插入模式（书 Hack 49）：<code>Ctrl-O zz</code> 居中、<code>Ctrl-O $</code>、<code>Ctrl-O dd</code></td><td class="h">i_CTRL-O</td></tr>
+<tr class="e" data-k="删除 前一个词 到行首 ctrl-w ctrl-u"><td class="k"><span class="key">Ctrl-W &nbsp; Ctrl-U &nbsp; Ctrl-H</span></td><td>删前一个词 / 删到行首 / 退格（终端、bash 里也通用）</td><td class="h">i_CTRL-W</td></tr>
+<tr class="e" data-k="插入模式 增加 减少 缩进 ctrl-t ctrl-d"><td class="k"><span class="key">Ctrl-T &nbsp; Ctrl-D</span></td><td>当前行增加 / 减少一级缩进（光标在哪都行）；书 Hack 57 提到的 <code>^D</code></td><td class="h">i_CTRL-T</td></tr>
+<tr class="e" data-k="插入 寄存器 计算 ctrl-r"><td class="k"><span class="key">Ctrl-R {reg}</span></td><td>插入寄存器内容；<code>Ctrl-R =</code> 计算表达式（见第 9 节）</td><td class="h">i_CTRL-R</td></tr>
+<tr class="e" data-k="再次 插入 上次 输入 的 文本 ctrl-a"><td class="k"><span class="key">Ctrl-A &nbsp; Ctrl-@</span></td><td>插入上次插入的文本 / 插入上次文本并退出插入模式</td><td class="h">i_CTRL-A</td></tr>
+<tr class="e" data-k="复制 上一行 下一行 对应 字符 ctrl-y ctrl-e"><td class="k"><span class="key">Ctrl-Y &nbsp; Ctrl-E</span></td><td>逐字符复制<b>上一行</b> / 下一行同列的字符（写相似的行时很快）</td><td class="h">i_CTRL-Y</td></tr>
+<tr class="e" data-k="unicode 输入 特殊字符 码点 ctrl-v u"><td class="k"><span class="key">Ctrl-V u20ac</span></td><td>按 Unicode 码点输入（€）；<code>Ctrl-V 065</code> 十进制；<code>Ctrl-V Tab</code> 在 expandtab 下输入真 Tab</td><td class="h">i_CTRL-V_digit</td></tr>
+<tr class="e" data-k="二合字母 特殊符号 版权 ctrl-k digraph"><td class="k"><span class="key">Ctrl-K Co</span></td><td>二合字母：© (<code>Co</code>)、° (<code>DG</code>)、→ (<code>-&gt;</code>)、é (<code>e'</code>)、ü (<code>u:</code>)；<code>:digraphs</code> 列出全部（书 Bonus 10）</td><td class="h">digraphs</td></tr>
+<tr class="e" data-k="插入模式 撤销 断点 ctrl-g u"><td class="k"><span class="key">Ctrl-G u</span></td><td>在一次长插入中打一个撤销断点（之后 u 只撤销到这里）</td><td class="h">i_CTRL-G_u</td></tr>
+<tr class="e" data-k="粘贴 系统 剪贴板 shift insert paste"><td class="k"><span class="key">Ctrl-R + &nbsp; S-Insert</span></td><td>插入系统剪贴板（书 Hack 28）。终端粘贴缩进乱掉时：Vim 8+ 支持 bracketed paste，一般已不需要 <code>:set paste</code></td><td class="h">i_CTRL-R</td></tr>
+<tr class="e" data-k="插入模式 词 移动 shift 方向"><td class="k"><span class="key">S-Left S-Right</span></td><td>按词移动（书 Hack 11）</td><td class="h">i_&lt;S-Left&gt;</td></tr>
+</table></div>
+<h3>补全 Ctrl-X 家族（书 Hack 95–99）</h3>
+<div class="tbl"><table>
+<tr><th>按键</th><th>补全来源</th><th>help</th></tr>
+<tr class="e" data-k="补全 单词 关键字 ctrl-n ctrl-p"><td class="k"><span class="key">Ctrl-N &nbsp; Ctrl-P</span></td><td>从所有缓冲区里的单词补全（最常用）</td><td class="h">i_CTRL-N</td></tr>
+<tr class="e" data-k="补全 当前文件 关键字 ctrl-x ctrl-n"><td class="k"><span class="key">Ctrl-X Ctrl-N/P</span></td><td>只从当前文件补全</td><td class="h">i_CTRL-X_CTRL-N</td></tr>
+<tr class="e" data-k="补全 整行 行补全 ctrl-x ctrl-l"><td class="k"><span class="key">Ctrl-X Ctrl-L</span></td><td><b>整行补全</b>：输入行开头几个字，补全为已存在的整行（书 Hack 96）</td><td class="h">i_CTRL-X_CTRL-L</td></tr>
+<tr class="e" data-k="补全 文件名 路径 ctrl-x ctrl-f"><td class="k"><span class="key">Ctrl-X Ctrl-F</span></td><td>文件路径补全（书 Hack 97）</td><td class="h">i_CTRL-X_CTRL-F</td></tr>
+<tr class="e" data-k="补全 字典 拼写 单词 ctrl-x ctrl-k"><td class="k"><span class="key">Ctrl-X Ctrl-K</span></td><td>字典补全，需 <code>set dictionary+=/usr/share/dict/words</code>（书 Hack 98）</td><td class="h">i_CTRL-X_CTRL-K</td></tr>
+<tr class="e" data-k="同义词 补全 thesaurus ctrl-x ctrl-t"><td class="k"><span class="key">Ctrl-X Ctrl-T</span></td><td>同义词补全，需 <code>set thesaurus+=file</code>，文件每行一组同义词（书 Hack 99：也可以做成“函数分组表”）</td><td class="h">i_CTRL-X_CTRL-T</td></tr>
+<tr class="e" data-k="智能 补全 omni 语言 ctrl-x ctrl-o"><td class="k"><span class="key">Ctrl-X Ctrl-O</span></td><td>Omni 补全（按语言语义，HTML/CSS/Python…，需 <code>filetype plugin on</code>）</td><td class="h">i_CTRL-X_CTRL-O</td></tr>
+<tr class="e" data-k="补全 tags ctrl-x ctrl-]"><td class="k"><span class="key">Ctrl-X Ctrl-]</span></td><td>从 tags 文件补全</td><td class="h">i_CTRL-X_CTRL-]</td></tr>
+<tr class="e" data-k="补全 vim 命令 ctrl-x ctrl-v"><td class="k"><span class="key">Ctrl-X Ctrl-V</span></td><td>补全 Vim 命令（写 vimrc 时）</td><td class="h">i_CTRL-X_CTRL-V</td></tr>
+<tr class="e" data-k="拼写 建议 补全 ctrl-x s"><td class="k"><span class="key">Ctrl-X s</span></td><td>拼写建议（需 <code>:set spell</code>）</td><td class="h">i_CTRL-X_s</td></tr>
+<tr class="e" data-k="补全 include 头文件 定义 ctrl-x ctrl-i ctrl-d"><td class="k"><span class="key">Ctrl-X Ctrl-I / Ctrl-D</span></td><td>从当前及 include 的文件中补全关键字 / 宏定义</td><td class="h">i_CTRL-X_CTRL-I</td></tr>
+<tr class="e" data-k="补全菜单 确认 取消 ctrl-y ctrl-e"><td class="k"><span class="key">Ctrl-Y &nbsp; Ctrl-E</span></td><td>补全菜单中：确认 / 取消并还原</td><td class="h">popupmenu-keys</td></tr>
+</table></div>
+<div class="note">书 Hack 100/101 推荐的 autocomplpop、word_complete 插件已过时。Vim 9.1 内置 <code>:set autocomplete</code>（较新补丁）或可用 <code>set completeopt=menuone,noinsert,popup</code> 改善体验。</div>
+</section>
+
+<!-- ============ 17 ============ -->
+<section id="s-undo" data-f="2">
+<h2><span class="no">17</span>撤销树 / 时间旅行<span class="stars s2">★★</span></h2>
+<div class="tbl"><table>
+<tr><th>命令</th><th>作用</th><th>help</th></tr>
+<tr class="e" data-k="撤销 分支 撤销树 g- g+ 找回 被覆盖"><td class="k"><span class="key">g- &nbsp; g+</span></td><td>按<b>时间顺序</b>在撤销树中前后移动。<b>场景：</b>撤销了几步后又做了新修改，普通 <code>Ctrl-R</code> 已无法回到旧分支，但 <code>g-</code> 可以！</td><td class="h">g-</td></tr>
+<tr class="e" data-k="回到 几分钟前 时间 earlier later"><td class="k"><span class="key">:earlier 10m &nbsp; :later 30s</span></td><td>回到 10 分钟前的状态 / 前进 30 秒。单位 s m h d</td><td class="h">:earlier</td></tr>
+<tr class="e" data-k="回到 上次 保存 状态 earlier 1f"><td class="k"><span class="key">:earlier 1f</span></td><td>回到<b>上一次保存时</b>的状态（f = file write）</td><td class="h">:earlier</td></tr>
+<tr class="e" data-k="撤销 列表 undolist"><td class="k"><span class="key">:undolist &nbsp; :undo 42</span></td><td>查看撤销树分支叶子 / 跳到第 42 次修改后的状态</td><td class="h">:undolist</td></tr>
+<tr class="e" data-k="持久 撤销 关闭 文件 后 仍可 撤销 undofile"><td class="k"><span class="key">set undofile</span></td><td>关闭文件后再打开仍然可以撤销（配合 <code>set undodir=~/.vim/undo</code>）</td><td class="h">'undofile'</td></tr>
+<tr class="e" data-k="对比 未保存 修改 diff 原文件 DiffOrig"><td class="k"><span class="key">:DiffOrig</span></td><td>和磁盘上的文件做 diff，查看自己改了什么（defaults.vim 提供）</td><td class="h">:DiffOrig</td></tr>
+</table></div>
+</section>
+
+<!-- ============ 18 ============ -->
+<section id="s-format" data-f="2">
+<h2><span class="no">18</span>大小写 / 格式 / 缩进<span class="stars s2">★★</span></h2>
+<div class="tbl"><table>
+<tr><th>按键</th><th>作用</th><th>help</th></tr>
+<tr class="e" data-k="大小写 反转 切换 ~"><td class="k"><span class="key">~ &nbsp; 5~</span></td><td>反转光标处（5 个）字符的大小写并右移（书 Hack 52）</td><td class="h">~</td></tr>
+<tr class="e" data-k="转大写 转小写 单词 gU gu g~"><td class="k"><span class="key">gUiw guiw g~iw</span></td><td>单词转大写 / 小写 / 反转；<code>gUU guu g~~</code> 整行；<code>gUG</code> 到文件尾；<code>gU$</code> 到行尾</td><td class="h">gU</td></tr>
+<tr class="e" data-k="rot13 加密 g?"><td class="k"><span class="key">g?? &nbsp; g?ap</span></td><td>ROT13 编码（隐藏剧透/答案）</td><td class="h">g?</td></tr>
+<tr class="e" data-k="排版 段落 自动换行 折行 gq gw 宽度"><td class="k"><span class="key">gqap &nbsp; gwap &nbsp; gqq</span></td><td>按 <code>'textwidth'</code> 重排段落（书 Bonus 4）；<code>gw</code> 重排后光标不动</td><td class="h">gq</td></tr>
+<tr class="e" data-k="合并 一段 一行 取消 硬换行"><td class="k"><span class="key">vipJ</span></td><td>把整个段落合成一行（去硬换行）</td><td class="h">J</td></tr>
+<tr class="e" data-k="居中 右对齐 左对齐 center right left"><td class="k"><span class="key">:center 80 &nbsp; :right &nbsp; :left 4</span></td><td>行居中 / 右对齐 / 左对齐缩进 4</td><td class="h">:center</td></tr>
+<tr class="e" data-k="整个文件 重新缩进 格式化 gg=G"><td class="k"><span class="key">gg=G &nbsp; =ip &nbsp; =i{</span></td><td>按缩进规则重排整个文件 / 段落 / 代码块</td><td class="h">=</td></tr>
+<tr class="e" data-k="tab 转 空格 retab 缩进 expandtab"><td class="k"><span class="key">:set et ts=4 sw=4 | retab</span></td><td>Tab 转空格（书 Hack 57）；<code>:retab!</code> 反向（空格转 Tab，配合 noet）；<code>sts=4</code> 让退格一次删 4 空格</td><td class="h">:retab</td></tr>
+<tr class="e" data-k="显示 不可见字符 tab 行尾 空格 list listchars"><td class="k"><span class="key">:set list</span></td><td>显示 Tab/行尾（书 Hack 82）；推荐 <code>set listchars=tab:»\ ,trail:·,nbsp:␣</code></td><td class="h">'listchars'</td></tr>
+<tr class="e" data-k="字符 编码 ascii 十六进制 查看 ga g8"><td class="k"><span class="key">ga &nbsp; g8</span></td><td>显示光标下字符的 十进制/十六进制/八进制 值（书 Bonus 13）/ UTF-8 字节序列（排查奇怪的不可见字符）</td><td class="h">ga</td></tr>
+<tr class="e" data-k="文件 编码 换行符 格式 fileformat fenc 转换"><td class="k"><span class="key">:set ff=unix &nbsp; :set fenc=utf-8</span></td><td>转换换行格式 / 编码后 <code>:w</code>；<code>:e ++enc=gbk</code> 用指定编码重新打开乱码文件</td><td class="h">++enc</td></tr>
+<tr class="e" data-k="合并行 不加 两个空格 joinspaces"><td class="k"><span class="key">:set nojoinspaces</span></td><td>J 合并句号结尾的行时只加一个空格（书 Hack 24；Vim 默认仍是 on）</td><td class="h">'joinspaces'</td></tr>
+</table></div>
+<div class="card e" data-k="对齐 等号 赋值 align 表格 column"><h4><span class="t">对齐赋值语句（不装插件）</span><span class="stars s1">★</span></h4>
+<div class="ba"><div><div class="lab">之前</div><pre>$a = 1;
+$a_very_long_variable_name_value = 1;
+$b = 1;</pre></div>
+<div><div class="lab">vip 然后 :!column -t -s= -o=</div><pre>$a                                = 1;
+$a_very_long_variable_name_value  = 1;
+$b                                = 1;</pre></div></div>
+<p>书 Hack 47 用的是 Align 插件（<code>:'&lt;,'&gt;Align =</code>）。用外部 <code>column</code>（util-linux 版支持 <code>-o</code>；macOS 自带版不支持，可以 <code>:'&lt;,'&gt;!column -t</code> 按空白对齐），或正经需要时装 tabular / vim-easy-align 插件。</p></div>
+</section>
+
+<!-- ============ 19 ============ -->
+<section id="s-multi" data-f="2">
+<h2><span class="no">19</span>缓冲区 / 窗口 / 标签页<span class="stars s2">★★</span></h2>
+<div class="tbl"><table>
+<tr><th>按键 / 命令</th><th>作用</th><th>help</th></tr>
+<tr class="e" data-k="缓冲区 列表 切换 ls b 文件"><td class="k"><span class="key">:ls &nbsp; :b 3 &nbsp; :b part&lt;Tab&gt;</span></td><td>列出缓冲区（书 Hack 74）/ 切到 3 号 / 按文件名片段切换</td><td class="h">:buffer</td></tr>
+<tr class="e" data-k="两个文件 来回 切换 交替 ctrl-^ ctrl-6"><td class="k"><span class="key">Ctrl-^</span></td><td>在当前和上一个文件之间切换（书 Hack 74）；<code>3 Ctrl-^</code> 切到 3 号缓冲</td><td class="h">CTRL-^</td></tr>
+<tr class="e" data-k="下一个 上一个 缓冲区 删除 bn bp bd"><td class="k"><span class="key">:bn :bp :bd :bw</span></td><td>下一个 / 上一个 / 删除缓冲区 / 彻底清除</td><td class="h">:bnext</td></tr>
+<tr class="e" data-k="切换 缓冲区 不保存 hidden"><td class="k"><span class="key">set hidden</span></td><td>允许未保存就切换缓冲区（9.1 默认仍关）；或 <code>set autowrite</code> 切换时自动保存（书 Hack 75）</td><td class="h">'hidden'</td></tr>
+<tr class="e" data-k="全部 保存 wall 全部退出 qa xa"><td class="k"><span class="key">:wa &nbsp; :qa &nbsp; :xa</span></td><td>全部保存 / 全部退出 / 全部保存退出</td><td class="h">:wall</td></tr>
+<tr class="e" data-k="最近 打开 文件 历史 oldfiles"><td class="k"><span class="key">:browse oldfiles</span></td><td>列出最近打开过的文件，输入编号打开（<code>:filter /proj/ browse oldfiles</code>）</td><td class="h">:oldfiles</td></tr>
+<tr class="e" data-k="分屏 水平 垂直 split vsplit"><td class="k"><span class="key">Ctrl-W s &nbsp; Ctrl-W v</span></td><td>水平 / 垂直分屏（= <code>:sp</code> <code>:vs</code>，书 Hack 67）；<code>:vs file</code>；<code>:25vs file</code> 指定宽度</td><td class="h">CTRL-W_s</td></tr>
+<tr class="e" data-k="窗口 切换 移动 光标 ctrl-w hjkl"><td class="k"><span class="key">Ctrl-W hjkl &nbsp; Ctrl-W w &nbsp; Ctrl-W p</span></td><td>到 左下上右 窗口 / 循环 / 上一个窗口</td><td class="h">CTRL-W_w</td></tr>
+<tr class="e" data-k="只保留 当前窗口 关闭 其他 ctrl-w o only"><td class="k"><span class="key">Ctrl-W o &nbsp; Ctrl-W c &nbsp; Ctrl-W q</span></td><td>只保留当前窗口 / 关闭当前窗口 / 退出当前窗口</td><td class="h">CTRL-W_o</td></tr>
+<tr class="e" data-k="窗口 大小 等分 最大化 ctrl-w = _ |"><td class="k"><span class="key">Ctrl-W = &nbsp; Ctrl-W _ &nbsp; Ctrl-W |</span></td><td>所有窗口等大 / 当前窗口最大高度 / 最大宽度（临时“最大化”）</td><td class="h">CTRL-W_=</td></tr>
+<tr class="e" data-k="窗口 大小 调整 加减 ctrl-w + - &lt; &gt;"><td class="k"><span class="key">10 Ctrl-W + &nbsp; Ctrl-W &lt; &gt;</span></td><td>高度 +10 / 宽度增减（书 Hack 67）；<code>:resize 20</code> <code>:vertical resize 80</code></td><td class="h">CTRL-W_+</td></tr>
+<tr class="e" data-k="窗口 位置 移动 交换 旋转 ctrl-w HJKL x r"><td class="k"><span class="key">Ctrl-W H/J/K/L &nbsp; Ctrl-W x &nbsp; Ctrl-W r</span></td><td>把窗口移到最左/下/上/右（<b>水平分屏 ⇄ 垂直分屏 切换</b>就靠它）/ 与下一个交换 / 旋转</td><td class="h">CTRL-W_H</td></tr>
+<tr class="e" data-k="窗口 移到 新标签 ctrl-w T"><td class="k"><span class="key">Ctrl-W T</span></td><td>把当前窗口移到新标签页</td><td class="h">CTRL-W_T</td></tr>
+<tr class="e" data-k="标签页 打开 切换 tab gt gT"><td class="k"><span class="key">:tabe f &nbsp; gt gT 3gt</span></td><td>新标签打开 / 下一个 / 上一个 / 第 3 个（书 Hack 70）；<code>vim -p a b c</code> 每文件一标签</td><td class="h">tabpage</td></tr>
+<tr class="e" data-k="标签页 移动 关闭 其他 tabm tabo"><td class="k"><span class="key">:tabm 0 &nbsp; :tabo &nbsp; :tabc</span></td><td>移动标签到最前 / 关闭其他所有标签 / 关闭当前</td><td class="h">:tabmove</td></tr>
+<tr class="e" data-k="所有 窗口 标签 缓冲 执行 命令 windo tabdo bufdo"><td class="k"><span class="key">:windo :tabdo :bufdo :argdo</span></td><td>对所有窗口/标签/缓冲/参数文件执行命令：<code>:bufdo %s/a/b/ge | update</code>（书 Hack 56 的正确写法）</td><td class="h">:bufdo</td></tr>
+<tr class="e" data-k="滚动 同步 两个窗口 scrollbind 对照"><td class="k"><span class="key">:windo set scb</span></td><td>所有窗口同步滚动（对照两个版本时）</td><td class="h">'scrollbind'</td></tr>
+</table></div>
+</section>
+
+<!-- ============ 20 ============ -->
+<section id="s-quickfix" data-f="2">
+<h2><span class="no">20</span>跨文件搜索 &amp; 批量替换（quickfix）<span class="stars s2">★★</span></h2>
+<div class="tbl"><table>
+<tr><th>命令</th><th>作用</th><th>help</th></tr>
+<tr class="e" data-k="多文件 搜索 vimgrep 递归"><td class="k"><span class="key">:vim /pat/gj **/*.py</span></td><td>递归搜索所有 .py（书 Hack 91）。<code>j</code> = 不自动跳到第一个结果，<code>g</code> = 同一行多个匹配都列出</td><td class="h">:vimgrep</td></tr>
+<tr class="e" data-k="外部 grep ripgrep rg grepprg 搜索"><td class="k"><span class="key">:grep pat -r .</span></td><td>用外部 grep（快）。设 <code>set grepprg=rg\ --vimgrep</code> 用 ripgrep</td><td class="h">:grep</td></tr>
+<tr class="e" data-k="结果 列表 窗口 下一个 上一个 copen cn cp"><td class="k"><span class="key">:copen &nbsp; :cn &nbsp; :cp &nbsp; :cc 5</span></td><td>打开结果窗口 / 下一个 / 上一个 / 第 5 个（书 Hack 91）</td><td class="h">:copen</td></tr>
+<tr class="e" data-k="上一次 搜索结果 历史 colder cnewer"><td class="k"><span class="key">:colder &nbsp; :cnewer</span></td><td>切换到更早 / 更新的 quickfix 列表（最多 10 个）</td><td class="h">:colder</td></tr>
+<tr class="e" data-k="每个 结果 执行 cdo 替换"><td class="k"><span class="key">:cdo {cmd}</span></td><td>对 quickfix 中<b>每一个条目</b>执行命令</td><td class="h">:cdo</td></tr>
+<tr class="e" data-k="每个 文件 执行 cfdo"><td class="k"><span class="key">:cfdo {cmd}</span></td><td>对 quickfix 中<b>每个文件</b>执行一次命令</td><td class="h">:cfdo</td></tr>
+<tr class="e" data-k="过滤 结果 cfilter"><td class="k"><span class="key">:Cfilter /pat/ &nbsp; :Cfilter! /pat/</span></td><td>过滤 / 排除 quickfix 条目（先 <code>:packadd cfilter</code>）</td><td class="h">:Cfilter</td></tr>
+<tr class="e" data-k="位置列表 当前窗口 lvimgrep lopen"><td class="k"><span class="key">:lvim … &nbsp; :lopen :lne</span></td><td>location list：同上但只属于当前窗口</td><td class="h">location-list</td></tr>
+<tr class="e" data-k="编译 make 错误 跳转"><td class="k"><span class="key">:make &nbsp; :cn</span></td><td>执行 <code>'makeprg'</code>，错误自动进入 quickfix 可逐个跳转</td><td class="h">:make</td></tr>
+</table></div>
+<div class="card e" data-k="项目 全局 替换 多文件 重命名 函数 批量 cdo vimgrep"><h4><span class="t">整个项目里把 oldName 重命名为 newName</span><span class="stars s3">★★★</span><span class="h">:cfdo</span></h4>
+<pre>:vim /\&lt;oldName\&gt;/gj **/*.js          1. 找出所有出现位置
+:copen                                2. 检查结果（可用 :Cfilter! /test/ 去掉不想改的）
+:cfdo %s/\&lt;oldName\&gt;/newName/ge | update   3. 每个文件替换并保存</pre>
+<p><code>:cdo s/…/…/ | update</code> 只改列表里的那些行（更精确）；<code>:cfdo %s/…</code> 改整个文件（更快）。替换时加 <code>c</code> flag 可逐个确认。旧方法：<code>:args **/*.js</code> 后 <code>:argdo %s/…/…/ge | update</code>。</p></div>
+</section>
+
+<!-- ============ 21 ============ -->
+<section id="s-diff" data-f="1">
+<h2><span class="no">21</span>Diff<span class="stars s1">★</span></h2>
+<div class="tbl"><table>
+<tr><th>命令</th><th>作用</th><th>help</th></tr>
+<tr class="e" data-k="对比 文件 diff vimdiff"><td class="k"><span class="key">vimdiff a b &nbsp; vim -d a b</span></td><td>左右对比（书 Hack 79）；<code>-o</code> 上下对比</td><td class="h">vimdiff</td></tr>
+<tr class="e" data-k="已打开 文件 对比 diffsplit"><td class="k"><span class="key">:vert diffsplit b</span></td><td>在 Vim 里打开 b 与当前文件对比</td><td class="h">:diffsplit</td></tr>
+<tr class="e" data-k="两个 窗口 开始 对比 diffthis"><td class="k"><span class="key">:windo diffthis</span></td><td>对当前已分屏的窗口开启 diff（如对比两段粘贴进来的文本）；<code>:diffoff!</code> 关闭</td><td class="h">:diffthis</td></tr>
+<tr class="e" data-k="下一处 差异 上一处 ]c [c"><td class="k"><span class="key">]c &nbsp; [c</span></td><td><b>下一处</b> / 上一处差异（书中把这两个写反了）</td><td class="h">]c</td></tr>
+<tr class="e" data-k="合并 获取 推送 差异 do dp diffget diffput"><td class="k"><span class="key">do &nbsp; dp</span></td><td>diff obtain：从另一边拿过来 / diff put：推到另一边；范围版本 <code>:'&lt;,'&gt;diffget</code></td><td class="h">do</td></tr>
+<tr class="e" data-k="刷新 diff 重新计算 diffupdate"><td class="k"><span class="key">:diffupdate</span></td><td>编辑后高亮错乱时重新计算</td><td class="h">:diffupdate</td></tr>
+<tr class="e" data-k="忽略 空白 diff iwhite"><td class="k"><span class="key">:set diffopt+=iwhite</span></td><td>忽略空白差异；<code>diffopt+=algorithm:histogram,indent-heuristic</code> 结果更符合直觉</td><td class="h">'diffopt'</td></tr>
+<tr class="e" data-k="看 未保存 改动 DiffOrig"><td class="k"><span class="key">:DiffOrig</span></td><td>对比缓冲区与磁盘文件（看自己改了啥）</td><td class="h">:DiffOrig</td></tr>
+</table></div>
+</section>
+
+<!-- ============ 22 ============ -->
+<section id="s-fold" data-f="1">
+<h2><span class="no">22</span>折叠<span class="stars s1">★</span></h2>
+<div class="tbl"><table>
+<tr><th>按键</th><th>作用</th><th>help</th></tr>
+<tr class="e" data-k="折叠 方式 缩进 语法 标记 foldmethod"><td class="k"><span class="key">:set fdm=indent</span></td><td>折叠方式：<code>manual</code> <code>indent</code> <code>syntax</code> <code>marker</code>（<code>{{{ }}}</code>）<code>expr</code> <code>diff</code>（书 Bonus 15）</td><td class="h">'foldmethod'</td></tr>
+<tr class="e" data-k="创建 折叠 zf 手动"><td class="k"><span class="key">zf{motion} &nbsp; zfap &nbsp; zfa{ &nbsp; :10,20fold</span></td><td>手动创建折叠（manual/marker 下）</td><td class="h">zf</td></tr>
+<tr class="e" data-k="打开 关闭 切换 折叠 za zo zc"><td class="k"><span class="key">za zo zc &nbsp; zA zO zC</span></td><td>切换 / 打开 / 关闭当前折叠；大写 = 递归</td><td class="h">za</td></tr>
+<tr class="e" data-k="全部 展开 全部 折叠 zR zM zr zm"><td class="k"><span class="key">zR zM &nbsp; zr zm</span></td><td>全部展开 / 全部折叠 &nbsp;|&nbsp; 逐级展开 / 逐级折叠</td><td class="h">zR</td></tr>
+<tr class="e" data-k="只看 当前 位置 折叠其它 zv zx"><td class="k"><span class="key">zMzv &nbsp; zx</span></td><td>全部折起来只展开光标所在处（专注当前代码）</td><td class="h">zv</td></tr>
+<tr class="e" data-k="折叠 之间 跳转 zj zk [z ]z"><td class="k"><span class="key">zj zk &nbsp; [z ]z</span></td><td>到下/上一个折叠 &nbsp;|&nbsp; 到当前折叠开头/结尾</td><td class="h">zj</td></tr>
+<tr class="e" data-k="删除 折叠 zd zE"><td class="k"><span class="key">zd zD zE</span></td><td>删除折叠（不删文本）/ 递归 / 删除全部</td><td class="h">zd</td></tr>
+<tr class="e" data-k="禁用 折叠 临时 zi"><td class="k"><span class="key">zi</span></td><td>临时开关整个折叠功能</td><td class="h">zi</td></tr>
+<tr class="e" data-k="只 显示 匹配行 折叠 其他 搜索 折叠"><td class="k"><span class="key">见下方 card</span></td><td>只显示匹配行，其余折叠</td><td class="h">fold-expr</td></tr>
+<tr class="e" data-k="保存 折叠 视图 mkview loadview"><td class="k"><span class="key">:mkview &nbsp; :loadview</span></td><td>保存/恢复折叠与光标（书 Bonus 15）</td><td class="h">:mkview</td></tr>
+</table></div>
+<div class="card e" data-k="只看 匹配 行 折叠 其他 日志 过滤 foldexpr"><h4><span class="t">只看包含 ERROR 的行，其余全部折叠（看日志神器）</span><span class="stars s1">★</span></h4>
+<pre>/ERROR
+:setl fdm=expr fde=getline(v:lnum)=~@/?0:1 fdl=0</pre>
+<p>不匹配的行被折叠起来，<code>zR</code> 全展开，<code>:setl fdm=manual</code> 恢复。只想看匹配列表用 <code>:g/ERROR/#</code> 或 <code>[I</code>。</p></div>
+</section>
+
+<!-- ============ 23 ============ -->
+<section id="s-shell" data-f="2">
+<h2><span class="no">23</span>Shell / 外部命令<span class="stars s2">★★</span></h2>
+<div class="tbl"><table>
+<tr><th>命令</th><th>作用</th><th>help</th></tr>
+<tr class="e" data-k="执行 shell 命令 外部"><td class="k"><span class="key">:!cmd &nbsp; :!ls -l %</span></td><td>执行 shell 命令，<code>%</code> 替换为当前文件名（书 Hack 78）</td><td class="h">:!</td></tr>
+<tr class="e" data-k="插入 命令 输出 日期 r!"><td class="k"><span class="key">:r !date</span></td><td>把命令输出插到下一行（书 Hack 20）；<code>:0r !cmd</code> 插到开头</td><td class="h">:r!</td></tr>
+<tr class="e" data-k="重复 上一个 外部命令 :!!"><td class="k"><span class="key">:!!</span></td><td>再执行一次上一个外部命令</td><td class="h">:!!</td></tr>
+<tr class="e" data-k="sudo 保存 没有权限 只读 root"><td class="k"><span class="key">:w !sudo tee % &gt;/dev/null</span></td><td>忘了 sudo 打开系统文件时强制保存（之后按 L 重新载入）</td><td class="h">:w_c</td></tr>
+<tr class="e" data-k="运行 当前 文件 脚本 python"><td class="k"><span class="key">:!python3 % &nbsp; :w !python3</span></td><td>运行当前文件 / 把缓冲区内容（含未保存）送给解释器</td><td class="h">:w_c</td></tr>
+<tr class="e" data-k="编译 运行 c 程序"><td class="k"><span class="key">:!cc % -o %:r &amp;&amp; ./%:r</span></td><td>编译运行当前 C 文件（书 Hack 80 的想法）</td><td class="h">:!</td></tr>
+<tr class="e" data-k="内置 终端 terminal"><td class="k"><span class="key">:term &nbsp; :vert term</span></td><td>内置终端窗口；<code>Ctrl-W N</code> 进入普通模式可复制输出，<code>i</code> 回到终端</td><td class="h">:terminal</td></tr>
+<tr class="e" data-k="挂起 后台 回到 shell ctrl-z fg"><td class="k"><span class="key">Ctrl-Z &nbsp;→ fg</span></td><td>挂起 Vim 回到 shell，<code>fg</code> 回来；或 <code>:sh</code></td><td class="h">CTRL-Z</td></tr>
+<tr class="e" data-k="bash vi 模式 命令行 set -o vi"><td class="k"><span class="key">set -o vi</span></td><td>让 bash/zsh 命令行使用 vi 键位（书 Hack 81）；zsh 用 <code>bindkey -v</code></td><td class="h">—</td></tr>
+<tr class="e" data-k="bash 用 vim 编辑 当前 命令 ctrl-x ctrl-e fc"><td class="k"><span class="key">Ctrl-X Ctrl-E</span>（bash）</td><td>在 bash 中把当前命令行放到 $EDITOR 里编辑；<code>fc</code> 编辑上一条命令</td><td class="h">—</td></tr>
+<tr class="e" data-k="默认 编辑器 EDITOR git crontab"><td class="k"><span class="key">export EDITOR=vim</span></td><td>让 git/crontab 等使用 Vim（书 Bonus 3）</td><td class="h">—</td></tr>
+</table></div>
+</section>
+
+<!-- ============ 24 ============ -->
+<section id="s-startup" data-f="1">
+<h2><span class="no">24</span>启动参数 / 批处理<span class="stars s1">★</span></h2>
+<div class="tbl"><table>
+<tr><th>命令</th><th>作用</th><th>help</th></tr>
+<tr class="e" data-k="只读 打开 view -R"><td class="k"><span class="key">vim -R f &nbsp; view f</span></td><td>只读模式打开（书 Hack 58）；<code>-M</code> 连修改都禁止</td><td class="h">-R</td></tr>
+<tr class="e" data-k="恢复 交换文件 swap 崩溃 recover"><td class="k"><span class="key">vim -r &nbsp; vim -r f</span></td><td>列出 swap 文件 / 从 swap 恢复（书 Hack 59）。恢复后确认无误再删 <code>.f.swp</code></td><td class="h">-r</td></tr>
+<tr class="e" data-k="启动 执行 命令 -c"><td class="k"><span class="key">vim -c ':50' f</span></td><td>打开后执行命令（书 Hack 60），可多个 <code>-c</code></td><td class="h">-c</td></tr>
+<tr class="e" data-k="执行 按键 脚本 文件 -s 重放"><td class="k"><span class="key">vim -s keys.txt f</span></td><td>把文件内容当作<b>按键</b>重放（书 Hack 61 写成 <code>-w</code> 是错的：<code>-w</code> 是<b>记录</b>按键到文件）</td><td class="h">-s</td></tr>
+<tr class="e" data-k="干净 启动 不加载 配置 插件 clean"><td class="k"><span class="key">vim --clean &nbsp; vim -u NONE &nbsp; --noplugin</span></td><td>不加载用户配置（排查是不是插件问题）/ 完全不加载 / 只跳过插件（书 Hack 62）</td><td class="h">--clean</td></tr>
+<tr class="e" data-k="启动 慢 排查 startuptime"><td class="k"><span class="key">vim --startuptime t.log</span></td><td>记录启动各阶段耗时</td><td class="h">--startuptime</td></tr>
+<tr class="e" data-k="从 标准输入 读取 管道 vim -"><td class="k"><span class="key">cmd | vim -</span></td><td>把命令输出读进 Vim 编辑：<code>git log | vim -</code></td><td class="h">--</td></tr>
+<tr class="e" data-k="二进制 文件 编辑 十六进制 xxd -b"><td class="k"><span class="key">vim -b f → :%!xxd</span></td><td>二进制模式（书 Bonus 14），用 xxd 转十六进制编辑，<code>:%!xxd -r</code> 转回再保存</td><td class="h">hex-editing</td></tr>
+<tr class="e" data-k="多文件 分屏 标签 打开 -o -O -p"><td class="k"><span class="key">vim -O a b &nbsp; -o &nbsp; -p</span></td><td>垂直分屏 / 水平分屏 / 标签页打开多个文件</td><td class="h">-O</td></tr>
+<tr class="e" data-k="受限 模式 禁止 shell rvim -Z"><td class="k"><span class="key">vim -Z &nbsp; rvim</span></td><td>受限模式，禁止执行外部命令（书 Hack 63）</td><td class="h">-Z</td></tr>
+<tr class="e" data-k="远程 文件 编辑 scp ssh"><td class="k"><span class="key">vim scp://host//etc/hosts</span></td><td>通过 netrw 直接编辑远程文件</td><td class="h">netrw-scp</td></tr>
+</table></div>
+<div class="card e" data-k="批处理 脚本 非交互 批量 修改 文件 -es 命令行 sed 替代"><h4><span class="t">把 Vim 当 sed 用：非交互批量修改文件</span><span class="stars s1">★</span><span class="h">-es</span></h4>
+<pre>vim -Nu NONE -es +'%s/foo/bar/ge' +'g/^#/d' +wq file.txt
+for f in *.md; do vim -es +'%s/\s\+$//e' +x "$f"; done</pre>
+<p><code>-es</code> 静默 Ex 模式，可使用 Vim 的全部正则（<code>\zs</code>、<code>\{-}</code>、<code>\=</code> 表达式）和 :g/:norm，sed 做不到的多行操作也行。</p></div>
+</section>
+
+<!-- ============ 25 ============ -->
+<section id="s-session" data-f="1">
+<h2><span class="no">25</span>会话 / 持久化 / 加密<span class="stars s1">★</span></h2>
+<div class="tbl"><table>
+<tr><th>命令</th><th>作用</th><th>help</th></tr>
+<tr class="e" data-k="保存 会话 恢复 工作区 mksession"><td class="k"><span class="key">:mks! &nbsp; vim -S</span></td><td>保存当前所有窗口/缓冲/选项到 Session.vim / 恢复（书 Hack 77）；<code>:mks ~/p.vim</code> 指定文件</td><td class="h">:mksession</td></tr>
+<tr class="e" data-k="viminfo 历史 寄存器 标记 保存"><td class="k"><span class="key">set viminfo</span></td><td>退出后保存命令历史、寄存器、标记（defaults 已开启），<code>:rv</code> <code>:wv</code> 手动读写</td><td class="h">viminfo</td></tr>
+<tr class="e" data-k="加密 文件 密码 X cryptmethod"><td class="k"><span class="key">:X</span></td><td>为文件设置密码并在保存时加密（书 Hack 76）。默认算法 blowfish2；<code>:set key=</code> 去除加密</td><td class="h">:X</td></tr>
+<tr class="e" data-k="自动 保存 autowrite"><td class="k"><span class="key">set autowrite</span></td><td>切换缓冲、:make 等时自动保存（书 Hack 75）；<code>autowriteall</code> 范围更大</td><td class="h">'autowrite'</td></tr>
+<tr class="e" data-k="备份 交换文件 目录 swap backup"><td class="k"><span class="key">set directory=~/.vim/swap//</span></td><td>把 .swp 集中存放（末尾 <code>//</code> 表示用完整路径命名，避免冲突）</td><td class="h">'directory'</td></tr>
+</table></div>
+</section>
+
+<!-- ============ 26 ============ -->
+<section id="s-highlight" data-f="1">
+<h2><span class="no">26</span>高亮 / :match / 拼写<span class="stars s1">★</span></h2>
+<div class="tbl"><table>
+<tr><th>命令</th><th>作用</th><th>help</th></tr>
+<tr class="e" data-k="高亮 搜索 增量 hlsearch incsearch"><td class="k"><span class="key">set hls is</span></td><td>高亮所有匹配 / 输入时实时跳转（书 Hack 92–93）。incsearch 下按 <code>Ctrl-G</code>/<code>Ctrl-T</code> 可在匹配间移动而不离开搜索框</td><td class="h">'incsearch'</td></tr>
+<tr class="e" data-k="高亮 关键字 颜色 match 多个"><td class="k"><span class="key">:match ErrorMsg /Error/</span></td><td>用指定颜色高亮（书 Hack 94）；同时还可以 <code>:2match</code> <code>:3match</code>；<code>:match none</code> 取消</td><td class="h">:match</td></tr>
+<tr class="e" data-k="高亮 行尾 空格 trailing"><td class="k"><span class="key">:match ErrorMsg /\s\+$/</span></td><td>把行尾多余空格标红</td><td class="h">:match</td></tr>
+<tr class="e" data-k="列 标线 80 colorcolumn 光标行"><td class="k"><span class="key">set cc=81 cul</span></td><td>第 81 列画竖线 / 高亮光标所在行（<code>cuc</code> 高亮列，对齐 YAML 时好用）</td><td class="h">'colorcolumn'</td></tr>
+<tr class="e" data-k="配色 主题 颜色 colorscheme"><td class="k"><span class="key">:colo &lt;Tab&gt;</span></td><td>切换配色（书 Hack 69）；9.1 自带 habamax、retrobox、sorbet、wildcharm、lunaperche 等</td><td class="h">:colorscheme</td></tr>
+<tr class="e" data-k="语法 高亮 开关 syntax"><td class="k"><span class="key">:syn on/off</span></td><td>语法高亮（书 Hack 43）；<code>:set ft=json</code> 手动指定文件类型</td><td class="h">:syntax</td></tr>
+<tr class="e" data-k="光标处 高亮组 是什么 语法 组"><td class="k"><span class="key">:echo synIDattr(synID(line('.'),col('.'),1),'name')</span></td><td>查看光标下文字属于哪个语法组（自定义配色时）</td><td class="h">synID()</td></tr>
+<tr class="e" data-k="拼写 检查 spell 中文"><td class="k"><span class="key">:set spell spl=en_us,cjk</span></td><td>拼写检查（书 Hack 53）；加 <code>cjk</code> 避免中文被标红</td><td class="h">'spelllang'</td></tr>
+<tr class="e" data-k="下一个 拼写错误 建议 添加 ]s z= zg"><td class="k"><span class="key">]s [s z= zg zw zug</span></td><td>下/上一个错误、建议列表、加入词库、标为错误、撤销加入；<code>1z=</code> 直接采用第一个建议</td><td class="h">z=</td></tr>
+</table></div>
+</section>
+
+<!-- ============ 27 ============ -->
+<section id="s-map" data-f="1">
+<h2><span class="no">27</span>映射 / 缩写 / autocmd<span class="stars s1">★</span></h2>
+<div class="tbl"><table>
+<tr><th>命令</th><th>作用</th><th>help</th></tr>
+<tr class="e" data-k="映射 按键 map noremap 模式"><td class="k"><span class="key">nnoremap xnoremap inoremap cnoremap</span></td><td>按模式定义<b>非递归</b>映射（书 Hack 80 用的 <code>:map</code> 是递归的、且同时作用于多个模式，容易出问题）</td><td class="h">:map-modes</td></tr>
+<tr class="e" data-k="leader 键 自定义 前缀"><td class="k"><span class="key">let mapleader=" "</span></td><td>把空格设为 leader：<code>nnoremap &lt;leader&gt;w :update&lt;CR&gt;</code></td><td class="h">mapleader</td></tr>
+<tr class="e" data-k="查看 映射 列出 谁定义 verbose"><td class="k"><span class="key">:verbose nmap &lt;leader&gt;w</span></td><td>查看映射内容及定义它的文件</td><td class="h">:verbose</td></tr>
+<tr class="e" data-k="缩写 自动展开 abbr iab 签名 邮箱"><td class="k"><span class="key">:iab sig Thanks,&lt;CR&gt;Ramesh</span></td><td>插入模式缩写，输入 sig 后空格自动展开（书 Hack 37）；<code>:una sig</code> 删除；<code>:iab teh the</code> 自动纠错（书 Hack 38 思路）</td><td class="h">:iabbrev</td></tr>
+<tr class="e" data-k="命令行 缩写 cabbrev"><td class="k"><span class="key">:cnoreabbrev W w</span></td><td>命令行缩写：手抖输入 <code>:W</code> 也能保存</td><td class="h">:cabbrev</td></tr>
+<tr class="e" data-k="自动命令 autocmd 事件 augroup"><td class="k"><span class="key">augroup … autocmd! … augroup END</span></td><td>事件触发命令；务必放在 augroup 里并先 <code>autocmd!</code>，否则重新 source vimrc 会重复注册</td><td class="h">:autocmd</td></tr>
+</table></div>
+<div class="card e" data-k="新建 文件 模板 自动 头部 header 修改 时间 autocmd skeleton"><h4><span class="t">新建文件自动插入模板 + 保存时更新 “Last Modified”</span><span class="stars s1">★</span></h4>
+<p>书 Hack 42 用 <code>:insert</code> 模板 + 多条 <code>exe "1,10g/…/s//…/"</code>。更简洁的现代写法：</p>
+<pre>augroup templates
+  autocmd!
+  " 新建 .c 文件时读入模板，并填写文件名和日期
+  autocmd BufNewFile *.c 0r ~/.vim/templates/c_header.txt
+        \ | silent! 1,10s/File Name :\zs.*/\=' ' . expand('%:t')/
+        \ | silent! 1,10s/Creation Date :\zs.*/\=' ' . strftime('%F')/
+  " 保存前更新 Last Modified，且不移动光标、不污染搜索历史
+  autocmd BufWritePre *.c let s:v = winsaveview()
+        \ | keeppatterns silent! 1,10s/Last Modified :\zs.*/\=' ' . strftime('%c')/
+        \ | call winrestview(s:v)
+augroup END</pre>
+<p><code>winsaveview()/winrestview()</code> 取代书里的 <code>normal ma</code> / <code>normal `a</code>（后者会占用你的标记 a）。</p></div>
+</section>
+
+<!-- ============ 28 ============ -->
+<section id="s-netrw" data-f="1">
+<h2><span class="no">28</span>文件浏览器 netrw<span class="stars s1">★</span></h2>
+<div class="tbl"><table>
+<tr><th>命令 / 按键</th><th>作用</th><th>help</th></tr>
+<tr class="e" data-k="文件浏览器 目录 打开 Explore Ex"><td class="k"><span class="key">:Ex &nbsp; :Sex &nbsp; :Vex &nbsp; :Tex &nbsp; :Lex</span></td><td>当前窗口 / 水平分屏 / 垂直分屏 / 新标签 / 左侧栏 打开当前文件所在目录（书 Hack 86）；<code>vim .</code></td><td class="h">:Explore</td></tr>
+<tr class="e" data-k="netrw 上级目录 返回"><td class="k"><span class="key">- &nbsp; Enter</span></td><td>上级目录 / 打开</td><td class="h">netrw--</td></tr>
+<tr class="e" data-k="netrw 新建 文件 目录 删除 重命名"><td class="k"><span class="key">% &nbsp; d &nbsp; D &nbsp; R</span></td><td>新建文件 / 新建目录 / 删除 / 重命名</td><td class="h">netrw-%</td></tr>
+<tr class="e" data-k="netrw 分屏 标签 预览 打开"><td class="k"><span class="key">o v t p</span></td><td>水平分屏打开 / 垂直分屏打开 / 新标签打开 / 预览</td><td class="h">netrw-o</td></tr>
+<tr class="e" data-k="netrw 显示 隐藏 文件 列表 样式 gh i"><td class="k"><span class="key">gh &nbsp; i &nbsp; s</span></td><td>显示/隐藏点文件 / 切换列表样式（树形）/ 切换排序</td><td class="h">netrw-gh</td></tr>
+<tr class="e" data-k="netrw 系统 程序 打开 x"><td class="k"><span class="key">x</span></td><td>用系统关联程序打开文件</td><td class="h">netrw-x</td></tr>
+<tr class="e" data-k="netrw 标记 多个 文件 批量 mf"><td class="k"><span class="key">mf &nbsp; mt &nbsp; mc &nbsp; mm</span></td><td>标记文件 / 设定目标目录 / 复制标记文件 / 移动标记文件</td><td class="h">netrw-mf</td></tr>
+</table></div>
+</section>
+
+<!-- ============ 29 ============ -->
+<section id="s-misc" data-f="1">
+<h2><span class="no">29</span>杂项冷知识<span class="stars s1">★</span></h2>
+<div class="tbl"><table>
+<tr><th>按键 / 命令</th><th>作用</th><th>help</th></tr>
+<tr class="e" data-k="选项 查看 当前值 开关 切换 set?"><td class="k"><span class="key">:set tw? &nbsp; :set nu! &nbsp; :set tw&amp;</span></td><td>查看选项值 / 取反开关（书 Hack 82–83 的 no 前缀之外的写法）/ 恢复默认值</td><td class="h">:set-!</td></tr>
+<tr class="e" data-k="选项 局部 setlocal"><td class="k"><span class="key">:setl</span></td><td>只对当前缓冲/窗口生效</td><td class="h">:setlocal</td></tr>
+<tr class="e" data-k="重新 加载 vimrc 配置 source"><td class="k"><span class="key">:so $MYVIMRC &nbsp; :so %</span></td><td>重新加载 vimrc / 执行当前文件（书 Hack 47 安装 .vba 时用）</td><td class="h">:source</td></tr>
+<tr class="e" data-k="改变 当前 目录 cd lcd 文件所在"><td class="k"><span class="key">:cd %:h &nbsp; :lcd %:h &nbsp; :pwd</span></td><td>切换到当前文件所在目录 / 只对当前窗口生效</td><td class="h">:lcd</td></tr>
+<tr class="e" data-k="窗口 标题 statusline 状态栏"><td class="k"><span class="key">set ls=2 stl=%f\ %m%=%l,%c\ %P</span></td><td>始终显示状态栏并自定义内容（书 Hack 51）；<code>set ruler</code> 简易版</td><td class="h">'statusline'</td></tr>
+<tr class="e" data-k="复制 高亮 闪烁 hlyank"><td class="k"><span class="key">:packadd hlyank</span></td><td>9.1 自带：复制后短暂高亮被复制的区域</td><td class="h">hlyank</td></tr>
+<tr class="e" data-k="平滑 滚动 长行 smoothscroll"><td class="k"><span class="key">set smoothscroll</span></td><td>Ctrl-E/Ctrl-Y 在长折行中按屏幕行滚动</td><td class="h">'smoothscroll'</td></tr>
+<tr class="e" data-k="相对 行号 relativenumber 跳转"><td class="k"><span class="key">set nu rnu</span></td><td>相对行号：一眼看出 <code>7j</code>、<code>d5k</code> 该输入几</td><td class="h">'relativenumber'</td></tr>
+<tr class="e" data-k="gui 菜单 工具栏 字体 guioptions"><td class="k"><span class="key">set go-=T go-=m &nbsp; set gfn=*</span></td><td>gVim：隐藏工具栏/菜单（书 Hack 64）/ 弹出字体选择器（书 Hack 66）</td><td class="h">'guioptions'</td></tr>
+<tr class="e" data-k="彩蛋 smile"><td class="k"><span class="key">:smile</span></td><td>彩蛋 :)</td><td class="h">:smile</td></tr>
+</table></div>
+</section>
+
+<!-- ============ 30 ============ -->
+<section id="s-vimrc" data-f="2">
+<h2><span class="no">30</span>推荐 vimrc（整合书中建议 + 现代默认值）</h2>
+<pre>source $VIMRUNTIME/defaults.vim      " 合理默认值：incsearch、scrolloff=5、nrformats-=octal、跳回上次位置…
+set number relativenumber            " 书 Hack 9
+set ignorecase smartcase hlsearch    " 书 Hack 82/92
+set expandtab tabstop=4 shiftwidth=4 softtabstop=4 autoindent   " 书 Hack 57
+set hidden autowrite confirm         " 书 Hack 54/75
+set nojoinspaces                     " 书 Hack 24
+set laststatus=2                     " 书 Hack 51
+set list listchars=tab:»\ ,trail:·,nbsp:␣
+set undofile undodir=~/.vim/undo//   " 持久撤销（需先 mkdir -p ~/.vim/undo）
+set clipboard=unnamed                " y/p 直接用系统剪贴板（macOS）
+set path+=**  wildmenu wildoptions=pum,fuzzy   " :find 递归找文件 + 模糊补全菜单
+set nrformats+=alpha                 " 可选：让 Ctrl-A 也递增字母
+set spelllang=en_us,cjk
+set diffopt+=algorithm:histogram,indent-heuristic
+let mapleader = " "
+nnoremap Y y$
+" 书 Hack 44：缩进后保持选中（注意：映射行末尾不能写 " 注释，会被当成映射内容）
+xnoremap &lt; &lt;gv
+xnoremap &gt; &gt;gv
+" 书 Hack 55：:up 的推荐用法
+nnoremap &lt;leader&gt;w :update&lt;CR&gt;
+nnoremap &lt;silent&gt; &lt;Esc&gt;&lt;Esc&gt; :nohlsearch&lt;CR&gt;
+" 书 Hack 36：误在插入模式敲的命令，按 F2 转为普通模式执行
+inoremap &lt;F2&gt; &lt;Esc&gt;u@.
+packadd! matchit
+packadd! comment                     " 提供 gcc / gc{motion} 注释
+filetype plugin indent on
+syntax on</pre>
+</section>
+
+<!-- ============ 31 ============ -->
+<section id="s-errata" data-f="1">
+<h2><span class="no">31</span>原书勘误 &amp; 过时点</h2>
+<p class="lead">《Vim 101 Hacks》写于 2009 年（Vim 7.2），以下按 Vim 9.1 help 核对。</p>
+<div class="tbl"><table>
+<tr><th>位置</th><th>原书说法</th><th>实际</th></tr>
+<tr class="e" data-k="勘误 hjkl 左右"><td>Ch1 移动</td><td>h 右移、l 左移</td><td>反了：<b>h 左、l 右</b></td></tr>
+<tr class="e" data-k="勘误 T 反向"><td>Hack 89</td><td><code>TX</code> “forward direction”</td><td><code>T</code> 是<b>反向</b>，停在 X 的后一格</td></tr>
+<tr class="e" data-k="勘误 diff ]c [c 反"><td>Hack 79</td><td><code>[c</code> 下一处，<code>]c</code> 上一处</td><td>反了：<b><code>]c</code> 下一处</b>，<code>[c</code> 上一处</td></tr>
+<tr class="e" data-k="勘误 -w -s 脚本"><td>Hack 61</td><td><code>vim -w script file</code> 执行文件中的命令</td><td>应为 <code>vim -s script</code>（读入按键）；<code>-w</code> 是把按键<b>记录</b>到文件。执行 Ex 命令文件用 <code>vim -S cmds.vim</code></td></tr>
+<tr class="e" data-k="勘误 dH 屏幕顶部"><td>Bonus 7</td><td><code>dH</code> 删到屏幕中间</td><td>删到屏幕<b>顶部</b>（<code>dM</code> 才是中间）</td></tr>
+<tr class="e" data-k="勘误 宏 编辑 yy 换行"><td>Bonus 5</td><td>编辑宏后 <code>"ayy</code> 存回</td><td><code>yy</code> 会带上末尾换行，回放时多一个回车/下移；用 <code>0"ay$</code></td></tr>
+<tr class="e" data-k="勘误 map :w :up confirm q"><td>Hack 80</td><td><code>:map :w :up</code>、<code>:map :q :confirm q</code></td><td>这会把普通模式的 <code>:</code> 变成映射前缀，输入任何 : 命令都要等待超时。用 <code>nnoremap &lt;leader&gt;w :update&lt;CR&gt;</code> 或 <code>set confirm</code></td></tr>
+<tr class="e" data-k="勘误 bufdo sed"><td>Hack 56</td><td><code>:bufdo! 1,$ ! sed …</code></td><td>推荐 <code>:bufdo %s/a/b/ge | update</code>（<code>e</code> 避免无匹配报错中断，<code>update</code> 保存）</td></tr>
+<tr class="e" data-k="勘误 z 回车 zt"><td>Hack 6</td><td><code>z&lt;CR&gt; z. z-</code></td><td>仍可用，但光标会跳到行首；<code>zt zz zb</code> 保持列位置更常用</td></tr>
+<tr class="e" data-k="勘误 U 撤销 所有"><td>Hack 72</td><td><code>U</code> 撤销所有最新修改</td><td>只撤销<b>最后修改的那一行</b>上的连续修改，且 U 本身算一次修改（可被 u 撤销）</td></tr>
+<tr class="e" data-k="勘误 寄存器 1-9 删除"><td>Hack 26/41</td><td>最近删除的内容都在 "1–"9</td><td>只有<b>整行/跨行</b>删除（及特定 motion 如 % / n {} 的删除）进 "1；行内小删除进 <code>"-</code></td></tr>
+<tr class="e" data-k="勘误 ESC ESC 块插入"><td>Bonus 1</td><td>块插入后按 ESC 两次</td><td>按一次 Esc 即可应用到所有行</td></tr>
+<tr class="e" data-k="过时 插件 taglist autocomplpop"><td>Hack 19/38/47/100/101</td><td>taglist、autocorrect、Align、autocomplpop、word_complete 插件</td><td>已多年未维护。替代：内置 <code>:packadd</code> 包、vim-easy-align、LSP 插件（vim-lsp / coc / ALE）、<code>set autocomplete</code></td></tr>
+<tr class="e" data-k="过时 vim-full 安装 版本 7.2"><td>Ch1</td><td><code>apt-get install vim-full</code>、gvim72.exe</td><td>包名已变为 <code>vim</code> / <code>vim-gtk3</code>；macOS 用系统自带或 <code>brew install vim</code></td></tr>
+<tr class="e" data-k="过时 加密 X blowfish"><td>Hack 76</td><td><code>:X</code> 加密</td><td>仍可用，默认 blowfish2（旧的 zip 方式已不安全）；有 +sodium 时可用 xchacha20v2（你这台 Mac 的 vim 是 -sodium）</td></tr>
+</table></div>
+</section>
+
+<div id="empty">没有匹配的条目。试试换个关键词（中文功能描述 / 英文按键 / help tag 都能搜）。</div>
+</main>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>
